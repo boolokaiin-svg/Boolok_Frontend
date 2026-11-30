@@ -295,6 +295,7 @@ export default function ProfessionalSocialFeedScreen({ focusedPostId }: { focuse
 
   const [posts, setPosts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [feedError, setFeedError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [newsList, setNewsList] = useState(DEFAULT_REAL_ESTATE_NEWS);
   const [showAllNews, setShowAllNews] = useState(false);
@@ -549,11 +550,12 @@ export default function ProfessionalSocialFeedScreen({ focusedPostId }: { focuse
   );
 
   const fetchPostsAndNews = useCallback(async () => {
+    setFeedError('');
     try {
       const token = await getToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
       const [feedRes, newsRes, suggestedRes, myFollowingRes] = await Promise.allSettled([
-        axios.get(`${API_BASE_URL}/api/feed?compact=1`, { headers, timeout: 15000 }).then(response => {
+        axios.get(`${API_BASE_URL}/api/feed?compact=1`, { headers, timeout: 60000 }).then(response => {
           if (!focusedPostId) {
             const raw = response.data;
             setPosts(_applyLikeCache(Array.isArray(raw) ? raw : (Array.isArray(raw?.posts) ? raw.posts : [])));
@@ -569,7 +571,7 @@ export default function ProfessionalSocialFeedScreen({ focusedPostId }: { focuse
       let focusedPost: any = null;
       if (focusedPostId) {
         try {
-          const detail = await axios.get(`${API_BASE_URL}/api/feed/${encodeURIComponent(focusedPostId)}/details`, { headers });
+          const detail = await axios.get(`${API_BASE_URL}/api/feed/${encodeURIComponent(focusedPostId)}/details?compact=1`, { headers, timeout: 60000 });
           focusedPost = detail.data.post;
           setSharedPostError('');
         } catch {
@@ -583,7 +585,8 @@ export default function ProfessionalSocialFeedScreen({ focusedPostId }: { focuse
         // Apply cached like counts so counts survive page reload
         setPosts(_applyLikeCache(focusedPost ? [focusedPost, ...postsList.filter((p: any) => String(p._id) !== String(focusedPost._id))] : postsList.filter((p: any) => String(p._id) !== focusedPostId)));
       } else {
-        setPosts(focusedPost ? _applyLikeCache([focusedPost]) : []);
+        if (focusedPost) setPosts(_applyLikeCache([focusedPost]));
+        setFeedError(feedRes.reason?.response?.data?.message || 'Could not load posts. Please try again.');
       }
 
       if (newsRes.status === 'fulfilled' && Array.isArray(newsRes.value.data?.news)) {
@@ -633,6 +636,7 @@ export default function ProfessionalSocialFeedScreen({ focusedPostId }: { focuse
       } catch (_) {}
     } catch (error) {
       console.error('Feed fetch error:', error);
+      setFeedError('Could not load posts. Please try again.');
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -1239,6 +1243,14 @@ export default function ProfessionalSocialFeedScreen({ focusedPostId }: { focuse
           </View>
 
           {/* Sort Header */}
+          {Boolean(feedError) && (
+            <View style={[styles.card, { backgroundColor: cardBg, borderColor, padding: 20 }]}>
+              <Text accessibilityRole="alert" style={{ color: isDark ? '#ffffff' : '#0f172a', marginBottom: 12 }}>{feedError}</Text>
+              <Pressable accessibilityRole="button" onPress={onRefresh} disabled={refreshing}>
+                <Text style={{ color: goldPrimary, fontWeight: '700' }}>{refreshing ? 'Retrying...' : 'Retry loading posts'}</Text>
+              </Pressable>
+            </View>
+          )}
           <View style={styles.sortHeaderRow}>
             <View style={styles.sortDividerLine} />
             <Text style={styles.sortLabel}>
@@ -1250,7 +1262,7 @@ export default function ProfessionalSocialFeedScreen({ focusedPostId }: { focuse
           </View>
 
           {/* ── Feed Posts Stream ────────────────────────────────────────────── */}
-          {posts.length === 0 ? (
+          {posts.length === 0 ? (feedError ? null : (
             <View
               style={[
                 styles.card,
@@ -1321,7 +1333,7 @@ export default function ProfessionalSocialFeedScreen({ focusedPostId }: { focuse
                 </Text>
               </Pressable>
             </View>
-          ) : (
+          )) : (
             posts.map((post) => {
               const author = post.author || {};
               const authorName = author.fullName || author.username || 'BoolokOne Member';

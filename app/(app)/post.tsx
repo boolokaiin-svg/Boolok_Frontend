@@ -1,8 +1,9 @@
 import React from 'react';
-import { Redirect, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
+import ProfessionalSocialFeedScreen from './feed';
 
-// Preserve earlier shared URLs while opening posts in the Insights feed.
+// Preserve shared URLs and display the selected post in the social feed.
 export default function SharedPostScreen() {
   const { postId } = useLocalSearchParams<{ postId?: string }>();
-  return <Redirect href={postId ? { pathname: '/(app)/insights', params: { postId } } : '/(app)/feed'} />;
+  return <ProfessionalSocialFeedScreen focusedPostId={postId} />;
 }
