@@ -9,6 +9,15 @@ function load(file, globals = {}) {
   vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname, '../lib', file), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, context);
   return context.exports;
 }
+
+test('S3 previews load before originals and retain a permanent fallback', () => {
+  const { getPostImageCandidates } = load('postMedia.ts');
+  const preview = 'https://bucket.s3.ap-southeast-2.amazonaws.com/posts/preview.webp?X-Amz-Signature=test';
+  const original = 'https://bucket.s3.ap-southeast-2.amazonaws.com/posts/original.jpg?X-Amz-Signature=test';
+  const fallback = '/api/feed/aaaaaaaaaaaaaaaaaaaaaaaa/image';
+  assert.deepEqual(Array.from(getPostImageCandidates({ imageUrl: preview, mediaUrl: original, imageFallbackUrl: fallback })),
+    [preview, original, `https://api.example.test${fallback}`]);
+});
 test('web uploads send the selected image bytes, filename and MIME type as a file', async () => {
   const file = new Blob(['original-selected-image'], { type: 'image/png' });
   const { buildPostForm } = load('postUpload.ts', { fetch: () => { throw Error('Should use the selected file'); } });

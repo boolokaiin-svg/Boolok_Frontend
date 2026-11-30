@@ -11,9 +11,10 @@ export function getOriginalPostImageUri(post: any): string | null {
 }
 
 export function getPostImageCandidates(post: any): string[] {
-  const delivery = typeof post?.imageUrl === 'string' && /^\/api\/feed\/[a-f\d]{24}\/image$/i.test(post.imageUrl) ? resolveImageUrl(post.imageUrl) : null;
+  const delivery = typeof post?.imageUrl === 'string' && /^(https:\/\/|\/api\/feed\/[a-f\d]{24}\/image$)/i.test(post.imageUrl) ? resolveImageUrl(post.imageUrl) : null;
   const original = getOriginalPostImageUri(post);
-  return [delivery, original].filter((value): value is string => Boolean(value)).filter((value, index, values) => values.indexOf(value) === index);
+  const fallback = typeof post?.imageFallbackUrl === 'string' && /^\/api\/feed\/[a-f\d]{24}\/image$/i.test(post.imageFallbackUrl) ? resolveImageUrl(post.imageFallbackUrl) : null;
+  return [delivery, original, fallback].filter((value): value is string => Boolean(value)).filter((value, index, values) => values.indexOf(value) === index);
 }
 
 export function getPostImageUri(post: any): string | null {

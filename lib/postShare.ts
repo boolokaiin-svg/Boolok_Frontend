@@ -1,5 +1,5 @@
 function compactImage(value: unknown): string | null {
-  return typeof value === 'string' && value.length <= 1500 && /^(https?:\/\/|\/uploads\/)/i.test(value) ? value : null;
+  return typeof value === 'string' && value.length <= 1500 && !/[?&]X-Amz-/i.test(value) && /^(https?:\/\/|\/uploads\/|\/api\/feed\/[a-f\d]{24}\/image$)/i.test(value) ? value : null;
 }
 
 export function parsePostShare(text?: string): { postId: string; authorName: string; content: string; image: string | null } | null {
@@ -22,7 +22,7 @@ export function parsePostShare(text?: string): { postId: string; authorName: str
 }
 
 export function createPostShare(post: any) {
-  const data = { postId: String(post._id), authorName: (post.author?.fullName || 'Member').slice(0, 100), content: (post.content || '').slice(0, 500), image: compactImage(post.mediaUrl || post.mediaUrls?.[0]) };
+  const data = { postId: String(post._id), authorName: (post.author?.fullName || 'Member').slice(0, 100), content: (post.content || '').slice(0, 500), image: compactImage(post.imageFallbackUrl) || compactImage(post.imageUrl) || compactImage(post.mediaUrl || post.mediaUrls?.[0]) };
   let encoded = `[POST_SHARE]:${JSON.stringify(data)}`;
   if (encoded.length > 5000) {
     data.image = null;

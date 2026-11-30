@@ -13,8 +13,8 @@ export default function SharedPostImage({ postId, image, isDark }: { postId: str
     let cancelled = false;
     setUri(image); setFailed(false);
     if (!image && token) {
-      axios.get(`${API_BASE_URL}/api/feed/${postId}/details`, { headers: { Authorization: `Bearer ${token}` } })
-        .then(res => { if (!cancelled) setUri(res.data.post?.mediaUrl || res.data.post?.mediaUrls?.[0] || null); })
+      axios.get(`${API_BASE_URL}/api/feed/${postId}/details?compact=1`, { headers: { Authorization: `Bearer ${token}` }, timeout: 15000 })
+        .then(res => { if (!cancelled) setUri(res.data.post?.imageUrl || res.data.post?.mediaUrl || res.data.post?.mediaUrls?.[0] || null); })
         .catch(() => {});
     }
     return () => { cancelled = true; };

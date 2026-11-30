@@ -10,6 +10,13 @@ vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname, '../l
 }).outputText, context);
 const { parsePostShare, createPostShare } = context.exports;
 const id = 'aaaaaaaaaaaaaaaaaaaaaaaa';
+
+test('shared posts keep permanent image links instead of expiring S3 signatures', () => {
+  const fallback = `/api/feed/${id}/image`;
+  const signed = 'https://bucket.s3.amazonaws.com/posts/photo.jpg?X-Amz-Signature=temporary';
+  assert.equal(parsePostShare(createPostShare({ _id: id, mediaUrl: signed, imageFallbackUrl: fallback })).image, fallback);
+  assert.equal(parsePostShare(createPostShare({ _id: id, mediaUrl: signed })).image, null);
+});
 test('shared posts retain the original ID, author, image and text', () => {
   const post = { _id: id, author: { fullName: 'Test Member' }, content: 'Property listing', mediaUrl: 'https://example.test/photo.png' };
   const parsed = parsePostShare(createPostShare(post));

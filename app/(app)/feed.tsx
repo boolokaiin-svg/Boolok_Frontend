@@ -22,7 +22,6 @@ import { spacing, typography, radius } from '../../constants/theme';
 import axios from 'axios';
 import * as SecureStore from 'expo-secure-store';
 import * as ImagePicker from 'expo-image-picker';
-import LoadingScreen from '../../components/LoadingScreen';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import BoolokLogo from '../../components/BoolokLogo';
@@ -1069,8 +1068,6 @@ export default function ProfessionalSocialFeedScreen({ focusedPostId }: { focuse
     }
   };
 
-  if (loading) return <LoadingScreen />;
-
   const displayedNews = showAllNews ? newsList : newsList.slice(0, 5);
 
   const bgDark = isDark ? '#060b13' : '#ffffff';
@@ -1262,7 +1259,12 @@ export default function ProfessionalSocialFeedScreen({ focusedPostId }: { focuse
           </View>
 
           {/* ── Feed Posts Stream ────────────────────────────────────────────── */}
-          {posts.length === 0 ? (feedError ? null : (
+          {posts.length === 0 ? (loading ? (
+            <View style={[styles.card, { backgroundColor: cardBg, borderColor, padding: 36, alignItems: 'center', gap: 12 }]}>
+              <ActivityIndicator color={goldPrimary} />
+              <Text style={{ color: isDark ? '#94a3b8' : '#64748b' }}>Loading posts...</Text>
+            </View>
+          ) : feedError ? null : (
             <View
               style={[
                 styles.card,
@@ -1461,7 +1463,7 @@ export default function ProfessionalSocialFeedScreen({ focusedPostId }: { focuse
                       ) : (
                         <View style={styles.multiImageRow}>
                           {mediaList.slice(0, 2).map((imgUrl: string, idx: number) => (
-                            <PostImage key={idx} post={{ mediaUrl: imgUrl, imageUrl: idx === 0 ? post.imageUrl : null }} style={styles.multiPostImage} />
+                            <PostImage key={idx} post={{ mediaUrl: imgUrl, imageUrl: idx === 0 ? post.imageUrl : null, imageFallbackUrl: idx === 0 ? post.imageFallbackUrl : null }} style={styles.multiPostImage} />
                           ))}
                         </View>
                       )}
