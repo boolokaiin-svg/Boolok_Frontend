@@ -563,7 +563,21 @@ export default function ProfessionalSocialFeedScreen({ focusedPostId }: { focuse
           return response;
         }),
         axios.get(`${API_BASE_URL}/api/feed/news`, { timeout: 8000 }),
-        axios.get(`${API_BASE_URL}/api/users/suggested`, { headers, timeout: 8000 }),
+        axios.get(`${API_BASE_URL}/api/users/suggested`, { headers, timeout: 8000 }).then(response => {
+          if (Array.isArray(response.data?.suggested)) {
+            setSuggestedUsers(response.data.suggested);
+            setFollowingMap(current => {
+              const next = { ...current };
+              response.data.suggested.forEach((member: any) => {
+                for (const key of [member.id, member._id, member.username, member.username?.toLowerCase()]) {
+                  if (key) next[key] = Boolean(member.isFollowing);
+                }
+              });
+              return next;
+            });
+          }
+          return response;
+        }),
         token ? axios.get(`${API_BASE_URL}/api/users/self/following`, { headers, timeout: 8000 }) : Promise.reject('No token'),
       ]);
 

@@ -2801,6 +2801,8 @@ function ReelsInsightsScreen() {
   });
 
   const [showUpload, setShowUpload] = useState(false);
+  const [reelsLoading, setReelsLoading] = useState(true);
+  const [reelsError, setReelsError] = useState('');
   const flatListRef = useRef<FlatList>(null);
 
   // Pause everything (and silence audio) when leaving the tab, backgrounding the app,
@@ -2861,6 +2863,8 @@ function ReelsInsightsScreen() {
 
   useSafetyRefresh(() => { setVideos([]); fetchReels(); });
   const fetchReels = async () => {
+    setReelsLoading(true);
+    setReelsError('');
     try {
       const token = Platform.OS === 'web'
         ? localStorage.getItem('userToken')
@@ -2868,7 +2872,9 @@ function ReelsInsightsScreen() {
 
       const response = await axios.get(`${API_BASE_URL}/api/reels`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
+        timeout: 15000,
       });
+      if (!Array.isArray(response.data)) throw new Error('Invalid reels response');
 
       const localReels = getLocalUploadedReels();
 
@@ -2921,6 +2927,8 @@ function ReelsInsightsScreen() {
         }
       }
 
+      setReelsLoading(false);
+
       // Sync following set directly from MongoDB database
       if (token) {
         try {
@@ -2947,7 +2955,10 @@ function ReelsInsightsScreen() {
         } catch (_) {}
       }
     } catch (err) {
-      console.warn('Could not load reels from server, using demo/local data.');
+      console.warn('Could not load reels from server.');
+      setReelsError('Could not load reels. Please try again.');
+    } finally {
+      setReelsLoading(false);
     }
   };
 
@@ -3112,7 +3123,21 @@ function ReelsInsightsScreen() {
     };
   }, [scrollToNext, scrollToPrev]);
 
-  const renderEmptyReels = () => (
+  const renderEmptyReels = () => reelsLoading || reelsError ? (
+    <View style={{ flex: 1, minHeight: Math.max(340, cardHeight * 0.7), justifyContent: 'center', alignItems: 'center', padding: 28, gap: 16 }}>
+      {reelsLoading ? <ActivityIndicator size="large" color={theme.primary} /> : <MaterialIcons name="wifi-off" size={36} color={theme.primary} />}
+      <Text accessibilityRole={reelsLoading ? undefined : 'alert'} style={{ color: isMobile ? '#ffffff' : theme.onSurface, fontSize: 18, fontWeight: '700', textAlign: 'center' }}>
+        {reelsLoading ? 'Loading reels…' : reelsError}
+      </Text>
+      {reelsLoading ? (
+        <Text style={{ color: isMobile ? '#94a3b8' : theme.onSurfaceVariant, textAlign: 'center' }}>Getting your property reels ready.</Text>
+      ) : (
+        <TouchableOpacity accessibilityRole="button" onPress={fetchReels} style={{ backgroundColor: theme.primary, borderRadius: 24, paddingHorizontal: 24, paddingVertical: 12 }}>
+          <Text style={{ color: '#000000', fontWeight: '800' }}>Try again</Text>
+        </TouchableOpacity>
+      )}
+    </View>
+  ) : (
     <View
       style={{
         flex: 1,

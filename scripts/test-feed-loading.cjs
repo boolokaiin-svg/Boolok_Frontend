@@ -5,7 +5,9 @@ const path = require('node:path');
 const vm = require('node:vm');
 const ts = require('typescript');
 
-function fixture({ fail = false, focusedPostId } = {}) {
+function fixture({ fail = false, focusedPostId, pauseFeed = false } = {}) {
+  let releaseFeed;
+  const feedGate = new Promise(resolve => { releaseFeed = resolve; });
   const source = fs.readFileSync(path.join(__dirname, '../app/(app)/feed.tsx'), 'utf8');
   const start = source.indexOf('const fetchPostsAndNews = useCallback');
   const end = source.indexOf('  useSafetyRefresh(', start);
@@ -18,11 +20,13 @@ function fixture({ fail = false, focusedPostId } = {}) {
     axios: { get: async (url, options) => {
       state.requests.push({ url, options });
       if (url.includes('/api/feed?')) {
+        if (pauseFeed) await feedGate;
         if (fail) throw { response: { data: { message: 'Feed unavailable' } } };
         // A response taking 18 seconds must fit within the request timeout.
         assert(options.timeout > 18000);
         return { data: { posts: [{ _id: 'loaded' }] } };
       }
+      if (url.includes('/api/users/suggested')) return { data: { suggested: [{ id: 'suggested', username: 'member', isFollowing: true }] } };
       if (url.includes('/details')) return { data: { post: { _id: focusedPostId } } };
       return { data: {} };
     } },
@@ -34,8 +38,19 @@ function fixture({ fail = false, focusedPostId } = {}) {
     compilerOptions: { target: ts.ScriptTarget.ES2022 },
   }).outputText;
   vm.runInNewContext(code, context);
-  return { state, run: context.run };
+  return { state, run: context.run, releaseFeed };
 }
+
+test('suggestions display while a slower posts request is still pending', async () => {
+  const f = fixture({ pauseFeed: true });
+  const request = f.run();
+  try {
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(f.state.suggestedUsers[0].id, 'suggested');
+    assert.equal(f.state.posts[0]._id, 'existing');
+    assert.equal(f.state.followingMap({}).member, true);
+  } finally { f.releaseFeed(); await request; }
+});
 
 test('feed requests allow slow server responses and display returned posts', async () => {
   const f = fixture(); await f.run();
