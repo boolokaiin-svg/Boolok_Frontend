@@ -1,35 +1,27 @@
 const fs = require('fs');
 const path = require('path');
 
+const { pages, renderPage, SITE_URL } = require('./seo-pages.cjs');
 const distDir = path.join(__dirname, '..', 'dist');
-const indexHtmlPath = path.join(distDir, 'index.html');
+const indexPath = path.join(distDir, 'index.html');
+const shellPath = path.join(distDir, 'app.html');
+if (!fs.existsSync(indexPath)) throw new Error('Run expo export --platform web before post-export.');
 
-if (fs.existsSync(indexHtmlPath)) {
-  let html = fs.readFileSync(indexHtmlPath, 'utf8');
-
-  // Replace default title and insert SEO & Google verification tags
-  const tagsToInject = `
-    <title>BoolokOne - AI Agent For Real Estate Services</title>
-    <meta name="description" content="BoolokOne - Next-generation AI agent for real estate services, 3D architectural blueprints, deed verification, and social real estate network." />
-    <meta name="google-site-verification" content="1EGLvEwSBWIt9oM3P3XbSWZ8hgGFrF-Jr4rnAlWv28E" />
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
-    <link rel="apple-touch-icon" sizes="512x512" href="/icon-512.png" />
-    <link rel="shortcut icon" href="/favicon.ico" />`;
-
-  if (/<title>[^<]*<\/title>/i.test(html)) {
-    html = html.replace(/<title>[^<]*<\/title>/i, tagsToInject);
-  } else if (html.includes('</head>')) {
-    html = html.replace('</head>', `${tagsToInject}\n  </head>`);
-  }
-
-  fs.writeFileSync(indexHtmlPath, html, 'utf8');
-  console.log('[post-export] Successfully injected Google verification & SEO tags into dist/index.html');
+// Preserve Expo bundles for existing deep links. Public HTML works without JS.
+const exportedHtml = fs.readFileSync(indexPath, 'utf8');
+const source = exportedHtml.includes('data-boolok-public-page')
+  ? fs.readFileSync(shellPath, 'utf8') : exportedHtml;
+const appHtml = source.replace(/<meta\b[^>]*name=["']robots["'][^>]*>\s*/gi, '')
+  .replace('</head>', '<meta name="robots" content="noindex, follow" />\n</head>');
+fs.cpSync(path.join(__dirname, '..', 'public'), distDir, { recursive: true, force: true });
+fs.writeFileSync(shellPath, appHtml);
+for (const page of pages) {
+  fs.writeFileSync(path.join(distDir, page.path === '/' ? 'index.html' : `${page.path.slice(1)}.html`), renderPage(page));
 }
-
-// Copy public assets (favicon.ico, favicon.png, icons) to dist root
-const publicDir = path.join(__dirname, '..', 'public');
-if (fs.existsSync(publicDir) && fs.existsSync(distDir)) {
-  fs.cpSync(publicDir, distDir, { recursive: true, force: true });
-  console.log('[post-export] Successfully copied public assets to dist/');
-}
+fs.writeFileSync(path.join(distDir, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
+fs.writeFileSync(path.join(distDir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${pages.map(page => `  <url><loc>${SITE_URL}${page.path}</loc></url>`).join('\n')}
+</urlset>\n`);
+fs.writeFileSync(path.join(distDir, '404.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><title>Page not found | BoolokOne</title><link rel="stylesheet" href="/marketing.css"></head><body><main class="wrap hero"><p class="eyebrow">404</p><h1>Page not found</h1><p>This address does not exist. Explore BoolokOne or open your workspace.</p><div class="actions"><a class="button" href="/">Go to homepage</a><a class="button secondary" href="/login">Open BoolokOne</a></div></main></body></html>`);
+console.log(`[post-export] Built ${pages.length} public pages, app shell, robots.txt, sitemap.xml, and 404 page for ${SITE_URL}`);

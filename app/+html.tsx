@@ -15,10 +15,11 @@ export default function Root({ children }: PropsWithChildren) {
           name="viewport"
           content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover"
         />
-        <title>BoolokOne - AI Agent For Real Estate Services</title>
+        <title>BoolokOne | Real Estate Workspace</title>
+        <meta name="robots" content="noindex, follow" />
         <meta
           name="description"
-          content="BoolokOne - Next-generation AI agent for real estate services, 3D architectural blueprints, deed verification, and social real estate network."
+          content="Sign in to BoolokOne for AI house planning, property document analysis, and real estate networking."
         />
 
         {/* Google Search Console Site Verification */}

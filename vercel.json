@@ -3,6 +3,25 @@
   "buildCommand": "npx expo export --platform web && node scripts/post-export.js",
   "outputDirectory": "dist",
   "framework": null,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "boolokone.com" }],
+      "destination": "https://www.boolokone.com/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "boolokgpt.vercel.app" }],
+      "destination": "https://www.boolokone.com/:path*",
+      "permanent": true
+    },
+    { "source": "/index.html", "destination": "/", "permanent": true },
+    { "source": "/ai-house-plans.html", "destination": "/ai-house-plans", "permanent": true },
+    { "source": "/property-document-verification.html", "destination": "/property-document-verification", "permanent": true },
+    { "source": "/real-estate-network.html", "destination": "/real-estate-network", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -31,9 +50,15 @@
     }
   ],
   "rewrites": [
+    { "source": "/", "destination": "/index.html" },
+    { "source": "/ai-house-plans", "destination": "/ai-house-plans.html" },
+    { "source": "/property-document-verification", "destination": "/property-document-verification.html" },
+    { "source": "/real-estate-network", "destination": "/real-estate-network.html" },
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+      "source": "/:screen(login|register|welcome|personalize|forgot-password|auth-callback|dashboard|feed|insights|messages|legal|blueprint|profile|settings|create-post|post|search|predictions|terms|brand-vision)",
+      "destination": "/app.html"
+    },
+    { "source": "/\\(auth\\)/:path*", "destination": "/app.html" },
+    { "source": "/\\(app\\)/:path*", "destination": "/app.html" }
   ]
 }
