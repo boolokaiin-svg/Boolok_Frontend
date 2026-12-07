@@ -48,6 +48,11 @@ mobile, and images below the hero load lazily. Original generation prompts and
 asset provenance are recorded in `scripts/marketing-image-prompts.json`. These
 are AI-generated illustrations, not listings, client photos, or testimonials.
 
+The header theme switch supports light and dark public pages. It defaults to
+the device preference and remembers explicit choices in `boolok-public-theme`.
+`public/marketing-theme.js` applies the theme before styling loads to prevent
+an incorrect theme flash. The public theme is independent of the member app.
+
 Run `node scripts/test-seo.cjs` after the build to validate metadata, structured
 data, links, sitemap contents, route coverage, and preserved Expo bundles. If a
 restricted Windows environment prevents Metro from spawning workers, build with

@@ -106,6 +106,7 @@ function renderPage(page) {
   <meta name="twitter:description" content="${e(page.description)}">
   <meta name="twitter:image" content="${SITE_URL}/images/architecture.webp">
   <meta name="theme-color" content="#060b13">
+  <script src="/marketing-theme.js"></script>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/icon-512.png">
   <link rel="stylesheet" href="/marketing-site.css">
