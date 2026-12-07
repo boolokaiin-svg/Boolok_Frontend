@@ -28,7 +28,9 @@ npm run web
 
 `npm run build:web` exports the Expo app, then `scripts/post-export.js` builds
 four public HTML pages for `https://www.boolokone.com`. Content and metadata
-live in `scripts/seo-pages.cjs`; public page styles live in `public/marketing.css`.
+live in `scripts/seo-pages.cjs`; the visual layout lives in
+`scripts/marketing-layout.cjs` and `public/marketing-site.css`.
+`public/marketing.css` retains the compact styles used by the 404 page.
 These pages work without JavaScript. Expo's original HTML and bundles remain
 available through `app.html` and the existing sign-in and workspace routes.
 Native navigation is unchanged. Metro development still opens the Expo app;
@@ -39,6 +41,12 @@ pages have unique titles, descriptions, canonical URLs, sharing metadata, and
 JSON-LD. App screens use `noindex, follow` and are excluded from the sitemap;
 this is indexing guidance, not access control. Whenever an Expo screen is added,
 update the app route allowlist in `vercel.json`.
+
+The public pages include locally hosted WebP architectural and collaboration
+illustrations in `public/images/`. The homepage uses a smaller hero image on
+mobile, and images below the hero load lazily. Original generation prompts and
+asset provenance are recorded in `scripts/marketing-image-prompts.json`. These
+are AI-generated illustrations, not listings, client photos, or testimonials.
 
 Run `node scripts/test-seo.cjs` after the build to validate metadata, structured
 data, links, sitemap contents, route coverage, and preserved Expo bundles. If a

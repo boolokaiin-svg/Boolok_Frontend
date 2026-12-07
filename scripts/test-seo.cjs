@@ -37,6 +37,15 @@ for (const page of pages) {
     assert.ok(publicPaths.has(target.pathname) || appRoutes.includes(target.pathname.slice(1)) || fs.existsSync(path.join(dist, target.pathname.slice(1))), `Broken public link: ${href}`);
     if (target.hash && target.pathname === page.path) assert.ok(html.includes(`id="${target.hash.slice(1)}"`), `Missing anchor: ${href}`);
   }
+  for (const [tag, src] of html.matchAll(/<img\b[^>]*src="([^"]+)"[^>]*>/g)) {
+    assert.ok(src.startsWith('/images/'), 'Marketing images are hosted locally');
+    assert.ok(fs.existsSync(path.join(dist, src.slice(1))), `Missing image: ${src}`);
+    assert.ok(/alt="[^"]+"/.test(tag), `Missing image alternative text: ${src}`);
+    assert.ok(/width="\d+"/.test(tag) && /height="\d+"/.test(tag), `Missing intrinsic dimensions: ${src}`);
+  }
+  for (const [, src] of html.matchAll(/<source\b[^>]*srcset="([^"]+)"/g)) {
+    assert.ok(fs.existsSync(path.join(dist, src.slice(1))), `Missing responsive image: ${src}`);
+  }
 }
 
 const sitemap = read('sitemap.xml');

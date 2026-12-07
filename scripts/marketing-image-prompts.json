@@ -1,0 +1,18 @@
+{
+  "tool": "Built-in image_gen",
+  "date": "2026-12-07",
+  "assets": [
+    {
+      "path": "public/images/architecture.webp",
+      "prompt": "Use case: photorealistic-natural. Asset type: high-end architectural image for BoolokOne real estate website hero, landscape 3:2. A beautifully designed contemporary Indian tropical residence at blue hour, sculptural ivory stone volumes, floor-to-ceiling glass, warm golden interior lighting, restrained timber details, reflecting water and landscaped tropical planting. Architectural magazine photography, realistic materials, calm premium atmosphere, deep navy sky, muted stone and amber palette. Three-quarter exterior view, building fills composition, no text, no logos, no watermarks, no people. This is a conceptual architectural illustration, not an actual property listing. Save output as image asset."
+    },
+    {
+      "path": "public/images/planning.webp",
+      "prompt": "Use case: photorealistic-natural. Asset type: landscape 3:2 real estate website feature image. Editorial architectural tabletop photograph: a precise white physical architectural scale model of a contemporary tropical home on a dark charcoal desk, architectural floor plan sheets beneath it, brass drafting ruler and pencil at edge. Beautiful studio side lighting, crisp ivory model with muted gold accents and deep navy shadows, realistic tactile paper and wood. Close 3/4 top-down framing, no legible text, no logos or watermarks. Premium restrained composition, illustrative architectural planning concept."
+    },
+    {
+      "path": "public/images/community.webp",
+      "prompt": "Use case: photorealistic-natural. Asset type: landscape 3:2 real estate professional network feature image for BoolokOne. Candid editorial photograph of three Indian real estate professionals, a woman architect and two business colleagues in their late twenties to forties, thoughtfully discussing a small architectural model and paperwork around a natural oak desk in a refined modern office with large windows and tropical greenery. Warm natural daylight, authentic friendly interaction, tasteful neutral business clothing, photorealistic, premium magazine quality. No logos, no text, no watermarks. Conceptual professional collaboration scene, not a customer testimonial."
+    }
+  ]
+}

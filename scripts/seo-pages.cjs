@@ -1,4 +1,5 @@
 // Public claims must match implemented features: no invented reviews or guarantees.
+const { renderBody } = require('./marketing-layout.cjs');
 const SITE_URL = 'https://www.boolokone.com';
 const VERIFICATION = '1EGLvEwSBWIt9oM3P3XbSWZ8hgGFrF-Jr4rnAlWv28E';
 const pages = [
@@ -98,40 +99,19 @@ function renderPage(page) {
   <meta property="og:title" content="${e(page.title)}">
   <meta property="og:description" content="${e(page.description)}">
   <meta property="og:url" content="${url}">
-  <meta property="og:image" content="${SITE_URL}/icon-512.png">
-  <meta property="og:image:alt" content="BoolokOne logo">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="${SITE_URL}/images/architecture.webp">
+  <meta property="og:image:alt" content="Architectural concept of a contemporary home at dusk">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${e(page.title)}">
   <meta name="twitter:description" content="${e(page.description)}">
-  <meta name="twitter:image" content="${SITE_URL}/icon-512.png">
+  <meta name="twitter:image" content="${SITE_URL}/images/architecture.webp">
   <meta name="theme-color" content="#060b13">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/icon-512.png">
-  <link rel="stylesheet" href="/marketing.css">
+  <link rel="stylesheet" href="/marketing-site.css">
   <script type="application/ld+json">${structuredData(page)}</script>
 </head>
-<body>
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="wrap header">
-    <a class="brand" href="/" aria-label="BoolokOne home"><span class="brand-mark" aria-hidden="true">✦</span>Boolok<span>One</span></a>
-    <nav aria-label="Main navigation"><a href="/#tools">Tools</a><a href="/real-estate-network">Network</a><a class="button small" href="/login">Sign in <span aria-hidden="true">↗</span></a></nav>
-  </header>
-  <main id="main" class="wrap">
-    ${page.path === '/' ? '' : '<a class="breadcrumb" href="/">BoolokOne /</a>'}
-    <section class="hero" aria-labelledby="page-title">
-      <p class="eyebrow">${e(page.eyebrow)}</p>
-      <h1 id="page-title">${e(page.heading)}</h1>
-      <p class="intro">${e(page.intro)}</p>
-      <div class="actions"><a class="button" href="/register">${e(page.cta)} <span aria-hidden="true">↗</span></a><a class="text-link" href="/login">Already a member? Sign in</a></div>
-      <p class="hero-note">${page.path === '/' ? 'AI tools. Property knowledge. Professional connections.' : 'Part of the BoolokOne real estate workspace.'}</p>
-    </section>
-    <section class="editorial" aria-label="About this service">${page.sections.map((s, i) => `<article><span class="step" aria-hidden="true">0${i + 1}</span><div><h2>${e(s.title)}</h2><p>${e(s.text)}</p></div></article>`).join('\n')}</section>
-    <section id="tools" class="tools" aria-labelledby="tools-title"><p class="eyebrow">YOUR WORKSPACE</p><h2 id="tools-title">A clearer path to your next step.</h2><div class="cards">${pages.slice(1).map((p, i) => `<a class="card" href="${p.path}"${page.path === p.path ? ' aria-current="page"' : ''}><span class="step">0${i + 1}</span><h3>${e(p.title.split(' | ')[0])}</h3><p>${e(p.intro)}</p><span class="card-link">Learn more <span aria-hidden="true">↗</span></span></a>`).join('\n')}</div></section>
-    <section class="faq" aria-labelledby="questions-title"><p class="eyebrow">GOOD TO KNOW</p><h2 id="questions-title">Your questions, answered.</h2>${page.questions.map(([q, a]) => `<details><summary>${e(q)}</summary><p>${e(a)}</p></details>`).join('\n')}</section>
-    <section class="closing"><h2>Make your next move with BoolokOne.</h2><a class="button" href="/register">Create your account <span aria-hidden="true">↗</span></a></section>
-  </main>
-  <footer class="wrap footer"><div><a class="brand" href="/">Boolok<span>One</span></a><p>Boolok One · Real estate, connected.</p></div><nav aria-label="Footer navigation"><a href="/terms?tab=privacy">Privacy</a><a href="/terms">Terms</a><a href="/login">Open workspace</a></nav></footer>
-</body>
+${renderBody(page)}
 </html>\n`;
 }
 module.exports = { SITE_URL, pages, renderPage };
