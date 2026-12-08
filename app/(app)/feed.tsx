@@ -27,6 +27,7 @@ import { router } from 'expo-router';
 import BoolokLogo from '../../components/BoolokLogo';
 import PostShareModal from '../../components/PostShareModal';
 import PostImage from '../../components/PostImage';
+import WorkspaceSearch from '../../components/WorkspaceSearch';
 import { buildPostForm } from '../../lib/postUpload';
 import { API_BASE_URL, resolveImageUrl } from '../../lib/api';
 import { formatSmartDateTime } from '../../lib/dateTime';
@@ -1096,6 +1097,7 @@ export default function ProfessionalSocialFeedScreen({ focusedPostId }: { focuse
       style={[styles.root, { backgroundColor: bgDark }]}
       contentContainerStyle={styles.scrollContent}
       showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -1211,6 +1213,7 @@ export default function ProfessionalSocialFeedScreen({ focusedPostId }: { focuse
             CENTER COLUMN: "Start a post" Box & Real Estate Feed Stream
         ════════════════════════════════════════════════════════════════════════ */}
         <View style={styles.centerColumn}>
+          <WorkspaceSearch mode="profiles" />
           {/* "Start a post" Composer Card (Matches Screenshot 2) */}
           <View style={[styles.card, { backgroundColor: cardBg, borderColor }]}>
             <View style={styles.startPostHeader}>

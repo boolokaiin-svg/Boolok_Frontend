@@ -17,6 +17,7 @@ import { spacing, typography, radius, shadows } from '../../constants/theme';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import BlueprintPreviewIllustration from '../../components/BlueprintPreviewIllustration';
+import WorkspaceSearch from '../../components/WorkspaceSearch';
 import { DashboardTool, RecentDashboardTool, orderedDashboardTools, readRecentDashboardTools } from '../../lib/recentDashboardTools';
 
 export default function FeedScreen() {
@@ -482,6 +483,7 @@ export default function FeedScreen() {
           { padding: isWide ? spacing.xl : spacing.md },
         ]}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
         <View style={styles.workspaceHeader}>
           <View style={{ flex: 1 }}>
@@ -494,6 +496,7 @@ export default function FeedScreen() {
             <MaterialIcons name={recent.length ? 'history' : 'dashboard'} size={22} color={theme.primary} />
           </View>
         </View>
+        <WorkspaceSearch mode="tools" />
         <View style={styles.grid}>
           {toolOrder.map(tool => cards[tool])}
         </View>

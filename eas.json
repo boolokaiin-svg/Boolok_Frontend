@@ -24,6 +24,7 @@
       }
     },
     "production": {
+      "node": "24.14.1",
       "autoIncrement": true,
       "distribution": "store",
       "android": {

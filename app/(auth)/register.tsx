@@ -65,8 +65,16 @@ export default function RegisterScreen() {
   const [isSendingPhoneOtp, setIsSendingPhoneOtp] = useState(false);
   const [isVerifyingPhoneOtp, setIsVerifyingPhoneOtp] = useState(false);
   const [isPhoneVerified, setIsPhoneVerified] = useState(false);
+  const [phoneVerificationToken, setPhoneVerificationToken] = useState('');
   const [phoneCountdown, setPhoneCountdown] = useState(0);
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
+  React.useEffect(() => {
+    setPhoneVerificationToken('');
+    setIsPhoneVerified(false);
+    setConfirmationResult(null);
+    setIsPhoneOtpSent(false);
+    setPhoneOtp('');
+  }, [phoneNumber, countryCode]);
 
   const getCountryFlag = (code: string) => {
     const c = code.trim();
@@ -207,21 +215,19 @@ export default function RegisterScreen() {
     }
     setIsVerifyingPhoneOtp(true);
     try {
+      let firebaseIdToken: string | undefined;
       if (confirmationResult) {
         const userCredential = await confirmationResult.confirm(code);
-        console.log('Firebase Phone Auth verified user:', userCredential.user.phoneNumber);
-        setIsPhoneVerified(true);
-        notify('Mobile number verified successfully!', 'success');
-      } else {
-        // Backend fallback
-        const fullPhone = getFullPhoneNumber();
-        await axios.post(`${API_BASE_URL}/api/auth/verify-phone-otp`, {
-          phoneNumber: fullPhone,
-          otp: code,
-        });
-        setIsPhoneVerified(true);
-        notify('Mobile number verified successfully!', 'success');
+        firebaseIdToken = await userCredential.user.getIdToken();
       }
+      const result = await axios.post(`${API_BASE_URL}/api/auth/verify-phone-otp`, {
+        phoneNumber: getFullPhoneNumber(),
+        ...(firebaseIdToken ? { firebaseIdToken } : { otp: code }),
+      });
+      if (!result.data.phoneVerificationToken) throw new Error('Phone verification could not be confirmed. Please try again.');
+      setPhoneVerificationToken(result.data.phoneVerificationToken);
+      setIsPhoneVerified(true);
+      notify('Mobile number verified successfully!', 'success');
     } catch (err: any) {
       console.error('Verify phone OTP error:', err);
       notify(err.message || 'Invalid or expired mobile OTP code.', 'error');
@@ -363,6 +369,7 @@ export default function RegisterScreen() {
         phoneNumber: phoneToSend,
         password,
         phoneOtp: phoneOtp.trim(),
+        phoneVerificationToken: phoneVerificationToken || undefined,
         verificationToken: verificationToken || undefined,
         emailOtp: emailOtp.trim(),
       });
