@@ -16,6 +16,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { AuthProvider } from '../context/AuthContext';
 import { ThemeProvider, useTheme } from '../context/ThemeContext';
 import StorageConsentBanner from '../components/StorageConsentBanner';
+import OptionalUpdatePrompt from '../components/OptionalUpdatePrompt';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
@@ -68,6 +69,7 @@ function RootLayoutNav() {
 
       {/* First-launch storage/consent notice — shown once, auto-dismissed */}
       <StorageConsentBanner />
+      <OptionalUpdatePrompt />
     </SafeAreaView>
   );
 }

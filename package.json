@@ -48,6 +48,7 @@
     "typescript": "~5.9.2"
   },
   "scripts": {
+    "test:app-updates": "node scripts/test-app-updates.cjs",
     "test:google-auth": "node scripts/test-google-auth.cjs",
     "start": "expo start",
     "android": "expo run:android",
