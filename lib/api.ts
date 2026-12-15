@@ -235,6 +235,10 @@ function useNativeGoogleAuth({ onSuccess, onError }: GoogleAuthOptions) {
       statusCodes = googleModule.statusCodes;
       await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
 
+      // App logout clears our session, but Google retains its selected account.
+      // Reset that selection for each explicit login/signup so users can choose
+      // a different account. Existing app sessions still restore normally.
+      await GoogleSignin.signOut();
       const result = await GoogleSignin.signIn();
       // v16 returns a cancelled response instead of rejecting the promise.
       if (result?.type === 'cancelled') return;

@@ -17,6 +17,7 @@ function loadAuth(options = {}) {
   const states = [];
   const effects = [];
   const configs = [];
+  const webConfigs = [];
   const native = {
     statusCodes: {
       SIGN_IN_CANCELLED: '12501',
@@ -26,6 +27,7 @@ function loadAuth(options = {}) {
     GoogleSignin: {
       configure: config => configs.push(config),
       hasPlayServices: async () => true,
+      signOut: options.signOut || (async () => null),
       signIn: options.signIn || (async () => ({ type: 'success', data: { idToken: 'verified-by-backend' } })),
     },
   };
@@ -43,7 +45,10 @@ function loadAuth(options = {}) {
     'expo-web-browser': { maybeCompleteAuthSession() {} },
     'expo-auth-session': { ResponseType: { IdToken: 'id_token' } },
     'expo-auth-session/providers/google': {
-      useAuthRequest: () => [{}, options.response, async () => {}],
+      useAuthRequest: config => {
+        webConfigs.push(config);
+        return [{}, options.response, async () => {}];
+      },
     },
     '@react-native-google-signin/google-signin': native,
   };
@@ -67,8 +72,60 @@ function loadAuth(options = {}) {
     onSuccess: options.onSuccess || (async token => tokens.push(token)),
   });
   effects.forEach(effect => effect());
-  return { hook, errors, tokens, states, configs };
+  return { hook, errors, tokens, states, configs, webConfigs };
 }
+
+test('each explicit Google attempt clears the cached account before choosing another', async () => {
+  const calls = [];
+  let selectedAccount = 'previous-account';
+  const choices = ['account-a-token', 'account-b-token'];
+  const auth = loadAuth({
+    signOut: async () => {
+      calls.push('signOut');
+      await new Promise(resolve => setImmediate(resolve));
+      selectedAccount = null;
+    },
+    signIn: async () => {
+      calls.push('signIn');
+      // Model the SDK reusing its previous account unless signOut completed.
+      selectedAccount = selectedAccount || choices.shift();
+      return { type: 'success', data: { idToken: selectedAccount } };
+    },
+  });
+  await auth.hook.promptGoogleSignIn();
+  await auth.hook.promptGoogleSignIn();
+  assert.deepEqual(calls, ['signOut', 'signIn', 'signOut', 'signIn']);
+  assert.deepEqual(auth.tokens, ['account-a-token', 'account-b-token']);
+  assert.deepEqual(auth.errors, []);
+});
+
+test('failed account reset does not sign in with the cached account and allows retry', async () => {
+  let attempts = 0;
+  let signIns = 0;
+  const auth = loadAuth({
+    signOut: async () => {
+      if (++attempts === 1) throw new Error('Could not reset Google account selection');
+    },
+    signIn: async () => {
+      signIns++;
+      return { type: 'success', data: { idToken: 'selected-account' } };
+    },
+  });
+  await auth.hook.promptGoogleSignIn();
+  assert.equal(signIns, 0);
+  assert.deepEqual(auth.tokens, []);
+  assert.deepEqual(auth.errors, ['Could not reset Google account selection']);
+  await auth.hook.promptGoogleSignIn();
+  assert.equal(signIns, 1);
+  assert.deepEqual(auth.tokens, ['selected-account']);
+  assert.deepEqual(auth.states, [true, false, true, false]);
+});
+
+test('browser login and signup explicitly request the account chooser', () => {
+  const auth = loadAuth({ platform: 'web' });
+  assert.equal(auth.webConfigs[0].selectAccount, true);
+  assert.equal(auth.webConfigs[0].extraParams.prompt, 'select_account');
+});
 
 test('native success passes the Google ID token to backend exchange', async () => {
   const auth = loadAuth();
