@@ -8,9 +8,10 @@ import * as Font from 'expo-font';
 import { MaterialIcons, MaterialCommunityIcons, Feather, Ionicons, FontAwesome } from '@expo/vector-icons';
 import * as SplashScreen from 'expo-splash-screen';
 import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { Platform, View } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Platform } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import { AuthProvider } from '../context/AuthContext';
 import { ThemeProvider, useTheme } from '../context/ThemeContext';
@@ -37,7 +38,8 @@ function RootLayoutNav() {
   }, [isDark]);
 
   return (
-    <View style={{ flex: 1, height: '100%', width: '100%' }}>
+    <SafeAreaView edges={['left', 'right']} style={{ flex: 1, backgroundColor: isDark ? '#060b13' : '#ffffff' }}>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
           headerShown: false,
@@ -66,7 +68,7 @@ function RootLayoutNav() {
 
       {/* First-launch storage/consent notice — shown once, auto-dismissed */}
       <StorageConsentBanner />
-    </View>
+    </SafeAreaView>
   );
 }
 

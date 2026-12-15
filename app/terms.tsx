@@ -187,7 +187,6 @@ function TermsAndConditions() {
           BoolokOne is an intelligence network connecting commercial brokers, architects, investors, and advisors. Features include:
         </Para>
         <Bullet>Video property tours, architectural showcases, and market radar reels.</Bullet>
-        <Bullet>AI-generated market match scores, yield benchmarks, and zoning insights.</Bullet>
         <Bullet>Professional advisor networking, messaging, and property sharing.</Bullet>
       </Section>
 
@@ -315,7 +314,7 @@ export default function TermsAndLegalScreen() {
     if (router.canGoBack()) {
       router.back();
     } else {
-      router.replace('/(app)/dashboard');
+      router.replace('/(app)/insights');
     }
   };
 
@@ -353,7 +352,7 @@ export default function TermsAndLegalScreen() {
         </View>
 
         <Pressable
-          onPress={() => router.push('/(app)/dashboard')}
+          onPress={() => router.push('/(app)/insights')}
           style={[styles.appLinkBtn, { borderColor: theme.outlineVariant }]}
         >
           <Text style={{ color: theme.primary, fontSize: 12, fontWeight: '700' }}>Open App →</Text>

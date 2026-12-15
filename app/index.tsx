@@ -72,7 +72,7 @@ export default function SplashScreen() {
       useNativeDriver: true,
     }).start(() => {
       if (user) {
-        router.replace('/(app)/dashboard');
+        router.replace('/(app)/insights');
       } else {
         router.replace('/(auth)/login');
       }

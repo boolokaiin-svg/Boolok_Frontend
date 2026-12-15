@@ -1,4 +1,5 @@
 import { Redirect, Stack, useSegments } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAuth } from '../../context/AuthContext';
 
@@ -11,18 +12,20 @@ export default function AuthLayout() {
   const isBypassRedirectPage = lastSegment === 'legal' || lastSegment === 'terms' || lastSegment === 'forgot-password';
 
   if (isAuthenticated && !isBypassRedirectPage) {
-    return <Redirect href="/(app)/dashboard" />;
+    return <Redirect href="/(app)/insights" />;
   }
 
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        animation: 'slide_from_right',
-        contentStyle: {
-          backgroundColor: '#F4F4F6',
-        },
-      }}
-    />
+    <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: '#F4F4F6' }}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          animation: 'slide_from_right',
+          contentStyle: {
+            backgroundColor: '#F4F4F6',
+          },
+        }}
+      />
+    </SafeAreaView>
   );
 }

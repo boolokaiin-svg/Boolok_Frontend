@@ -15,17 +15,15 @@ import axios from 'axios';
 import { API_BASE_URL, resolveImageUrl } from '../../lib/api';
 import { SocketProvider, useSocket } from '../../context/SocketContext';
 import { startScreenPolling } from '../../lib/screenPolling';
-import { DASHBOARD_TOOLS, recordDashboardTool } from '../../lib/recentDashboardTools';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 const MD_BREAKPOINT = 768;
 
 const NAV_ITEMS = [
-  { id: 'dashboard', icon: 'dashboard', label: 'Dashboard', route: '/(app)/dashboard' },
+  { id: 'insights', icon: 'dynamic-feed', label: 'Reels', route: '/(app)/insights' },
   { id: 'feed', icon: 'feed', label: 'Social Feed', route: '/(app)/feed' },
   { id: 'messages', icon: 'chat', label: 'Messages', route: '/(app)/messages' },
-  { id: 'insights', icon: 'dynamic-feed', label: 'Insights Feed', route: '/(app)/insights' },
   { id: 'legal', icon: 'verified-user', label: 'Title & Legal AI', route: '/(app)/legal' },
   { id: 'blueprint', icon: 'home-work', label: 'House Plan', route: '/(app)/blueprint' },
 ];
@@ -38,12 +36,6 @@ function AppLayoutContent() {
   const pathname = usePathname();
   const params = useGlobalSearchParams();
   const { theme, isDark, toggleTheme } = useTheme();
-
-  useEffect(() => {
-    const tool = DASHBOARD_TOOLS.find(id => pathname === `/${id}` || pathname === `/(app)/${id}`);
-    const accountId = user?.id || user?._id;
-    if (tool && accountId) void recordDashboardTool(accountId, tool);
-  }, [pathname, user?.id, user?._id]);
 
   // Track keyboard visibility so BottomNav doesn't obstruct inputs or sit above keyboard
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
@@ -353,7 +345,7 @@ function AppLayoutContent() {
         _id: user.id || user._id || 'self',
         fullName: user.fullName || 'User',
         username: user.username || 'user',
-        headline: user.headline || 'Elite Real Estate Broker & Commercial Portfolio Lead',
+        headline: user.headline || 'BoolokOne Member',
         location: user.location || 'Chennai, Tamil Nadu · Prime Assets',
         profilePicture: user.profilePicture || null,
         followerCount: user.followerCount || 0,
@@ -404,10 +396,9 @@ function AppLayoutContent() {
   };
 
   const MOBILE_NAV_ITEMS = [
-    { id: 'dashboard', icon: 'dashboard', label: 'Home', route: '/(app)/dashboard' },
+    { id: 'insights', icon: 'dynamic-feed', label: 'Reels', route: '/(app)/insights' },
     { id: 'feed', icon: 'feed', label: 'Social', route: '/(app)/feed' },
     { id: 'messages', icon: 'chat', label: 'Chat', route: '/(app)/messages' },
-    { id: 'insights', icon: 'dynamic-feed', label: 'Reels', route: '/(app)/insights' },
     { id: 'profile', icon: 'person', label: 'Profile', route: '/(app)/profile' },
   ];
 
@@ -454,10 +445,9 @@ function AppLayoutContent() {
   };
 
   const ALL_FEATURES_NAV = [
-    { id: 'dashboard', icon: 'dashboard', label: 'Dashboard', route: '/(app)/dashboard', category: 'Main' },
+    { id: 'insights', icon: 'dynamic-feed', label: 'Reels', route: '/(app)/insights', category: 'Main' },
     { id: 'feed', icon: 'feed', label: 'Social Feed', route: '/(app)/feed', category: 'Main' },
     { id: 'messages', icon: 'chat', label: 'Direct Messages', route: '/(app)/messages', category: 'Main', badge: unreadTotal },
-    { id: 'insights', icon: 'dynamic-feed', label: 'Video Reels & Insights', route: '/(app)/insights', category: 'Main' },
     { id: 'legal', icon: 'verified-user', label: 'Title & Legal Verification', route: '/(app)/legal', category: 'AI Intelligence', tag: 'AI' },
     { id: 'blueprint', icon: 'home-work', label: 'House Plan & Blueprint', route: '/(app)/blueprint', category: 'AI Intelligence', tag: 'PRO' },
     { id: 'profile', icon: 'person', label: 'My Portfolio', route: '/(app)/profile', category: 'Account' },
@@ -484,7 +474,6 @@ function AppLayoutContent() {
         visible={drawerMounted && !isWide}
         transparent={true}
         animationType="none"
-        statusBarTranslucent={true}
         onRequestClose={() => closeMobileDrawer()}
       >
         <View style={mobileDrawerStyles.modalOverlay}>
@@ -503,6 +492,7 @@ function AppLayoutContent() {
                 backgroundColor: drawerBg,
                 paddingTop: Math.max(insets.top, 16),
                 paddingBottom: Math.max(insets.bottom, 16),
+                paddingLeft: insets.left,
                 borderRightColor: borderColor,
               }
             ]}
@@ -555,7 +545,7 @@ function AppLayoutContent() {
                   {user?.fullName || 'Real Estate Advisor'}
                 </Text>
                 <Text style={{ fontSize: 11, color: theme.primary, fontWeight: '600', marginTop: 1 }}>
-                  @{user?.username || 'member'} · Elite Advisor
+                  @{user?.username || 'member'} · Member
                 </Text>
               </View>
               <MaterialIcons name="chevron-right" size={20} color={theme.onSurfaceVariant} />
@@ -708,7 +698,11 @@ function AppLayoutContent() {
 
   return (
     <View style={[styles.root, { backgroundColor: theme.surface }]}>
-      {isWide && <Sidebar />}
+      {isWide && (
+        <View style={{ paddingTop: insets.top, paddingBottom: insets.bottom, zIndex: 200 }}>
+          <Sidebar />
+        </View>
+      )}
       {/* mainContent fills all remaining space; sidebar overlay floats above it */}
       <View style={styles.mainContent}>
         <View style={[styles.header, pathname?.includes('insights') && !isWide && { display: 'none' }, {
@@ -743,7 +737,7 @@ function AppLayoutContent() {
               >
                 <MaterialIcons name="menu" size={24} color={theme.onSurface} />
               </Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel="BoolokOne dashboard" onPress={() => router.push('/(app)/dashboard')} style={{ flexDirection: 'row', alignItems: 'center', flex: 1, gap: 5 }}>
+              <Pressable accessibilityRole="button" accessibilityLabel="BoolokOne reels" onPress={() => router.push('/(app)/insights')} style={{ flexDirection: 'row', alignItems: 'center', flex: 1, gap: 5 }}>
                 <BoolokLogo size={24} color={theme.primary} />
                 <View style={{ flex: 1 }}>
                 <Text style={{ fontSize: 17, fontWeight: '800', color: theme.primary, letterSpacing: -0.3 }}>
@@ -839,7 +833,6 @@ function AppLayoutContent() {
                             <View style={{ flex: 1 }}>
                               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                                 <Text style={{ color: theme.onSurface, fontSize: 14, fontWeight: '700' }}>{u.fullName}</Text>
-                                <MaterialIcons name="verified" size={14} color="#daa520" style={{ marginLeft: 4 }} />
                               </View>
                               <Text style={{ color: theme.onSurfaceVariant, fontSize: 11 }}>@{u.username} · {u.followerCount || 0} followers</Text>
                             </View>
@@ -901,7 +894,6 @@ function AppLayoutContent() {
                           <View style={{ flex: 1 }}>
                             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                               <Text style={{ color: theme.onSurface, fontSize: 14, fontWeight: '700' }}>{u.fullName}</Text>
-                              <MaterialIcons name="verified" size={14} color="#daa520" style={{ marginLeft: 4 }} />
                             </View>
                             <Text style={{ color: theme.onSurfaceVariant, fontSize: 11 }}>@{u.username} · {u.followerCount || 0} followers</Text>
                           </View>
@@ -1042,7 +1034,7 @@ function AppLayoutContent() {
               {isWide && (
                 <View style={{ alignItems: 'flex-end', marginRight: spacing.sm }}>
                   <Text style={{ fontSize: 14, fontWeight: '700', color: theme.onSurface }}>{user?.fullName?.split(' ')[0] || 'Agent'}</Text>
-                  <Text style={{ fontSize: 10, fontWeight: '700', color: theme.primary, textTransform: 'uppercase' }}>Elite Agent</Text>
+                  <Text style={{ fontSize: 10, fontWeight: '700', color: theme.primary, textTransform: 'uppercase' }}>Member</Text>
                 </View>
               )}
 
@@ -1093,7 +1085,9 @@ function AppLayoutContent() {
                 {
                   backgroundColor: isDark ? '#060B13' : '#F8FAFC',
                   flex: 1,
-                  paddingBottom: (!isWide && !shouldHideBottomNav) ? (48 + Math.max(insets.bottom, 4)) : 0,
+                  paddingBottom: (!isWide && !shouldHideBottomNav)
+                    ? (48 + Math.max(insets.bottom, 4))
+                    : (isWide ? insets.bottom : 0),
                 }
               ]}>
                 <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: isDark ? '#060B13' : '#F8FAFC', flex: 1, height: '100%' } }} />

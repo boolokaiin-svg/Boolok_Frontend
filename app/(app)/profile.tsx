@@ -26,6 +26,7 @@ import { spacing, typography, radius } from '../../constants/theme';
 import LoadingScreen from '../../components/LoadingScreen';
 import { LinearGradient } from 'expo-linear-gradient';
 import BoolokLogo from '../../components/BoolokLogo';
+import { profileDetails } from '../../lib/profileDetails';
 import ProfileBannerEditor from '../../components/ProfileBannerEditor';
 import ProfileNotice, { ProfileNoticeData } from '../../components/ProfileNotice';
 import ProfilePostComposer from '../../components/ProfilePostComposer';
@@ -112,7 +113,7 @@ function resolveMemberProfile(targetId: string, viewer: any) {
       _id: viewer?.id || viewer?._id || 'self',
       fullName: viewer?.fullName || 'User',
       username: viewer?.username || 'member',
-      headline: viewer?.headline || 'Real Estate Professional',
+      headline: viewer?.headline || '',
       location: viewer?.location || '',
       bio: viewer?.bio || '',
       profilePicture: viewer?.profilePicture || null,
@@ -144,9 +145,9 @@ function resolveMemberProfile(targetId: string, viewer: any) {
     fullName: cleanName,
     username: targetId.toLowerCase(),
     email: null,
-    headline: 'Certified Real Estate Advisor @ BoolokOne Network',
-    location: 'Chennai, Tamil Nadu · Prime Assets',
-    bio: 'Real estate professional and certified portfolio advisor on the BoolokOne network.',
+    headline: '',
+    location: '',
+    bio: '',
     profilePicture: null,
     coverImage: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1200',
     closedDeals: '0',
@@ -481,13 +482,8 @@ const ProfileReelItem = ({ reel }: { reel: any }) => {
         ) : null}
       </Pressable>
 
-      {/* ── Top Overlay: AI Match Score & Watch in Reels ── */}
+      {/* ── Top Overlay: Watch in Reels ── */}
       <View style={{ position: 'absolute', top: 12, left: 12, right: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', zIndex: 10 }} pointerEvents="box-none">
-        <View style={styles.reelMatchBadge} pointerEvents="none">
-          <View style={styles.reelMatchDot} />
-          <Text style={styles.reelMatchText}>{reel.aiMatch || 95}% AI MATCH</Text>
-        </View>
-
         <TouchableOpacity
           onPress={() => router.push('/(app)/insights')}
           activeOpacity={0.8}
@@ -564,9 +560,11 @@ const ProfileReelItem = ({ reel }: { reel: any }) => {
       >
         <Text style={styles.reelTitleHeading}>{reel.title}</Text>
         <Text style={styles.reelLocationSub}>📍 {reel.location}</Text>
-        <View style={styles.reelInsightBox}>
-          <Text style={styles.reelInsightText}>🤖 {reel.insight}</Text>
-        </View>
+        {Boolean(reel.caption) && (
+          <View style={styles.reelInsightBox}>
+            <Text style={styles.reelInsightText}>{reel.caption}</Text>
+          </View>
+        )}
       </LinearGradient>
 
       {/* ── Comments Modal ── */}
@@ -815,9 +813,9 @@ export default function ProfessionalUserProfileScreen() {
     _id: viewer?.id || viewer?._id || 'self',
     fullName: viewer?.fullName || 'Real Estate Professional',
     username: viewer?.username || 'member',
-    headline: viewer?.headline || 'Real Estate Professional & BoolokOne Member',
-    location: viewer?.location || 'Global Real Estate Network',
-    bio: viewer?.bio || 'Real estate professional and advisor on the BoolokOne network.',
+    headline: viewer?.headline || '',
+    location: viewer?.location || '',
+    bio: viewer?.bio || '',
     profilePicture: viewer?.profilePicture || null,
     coverImage: viewer?.coverImage || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1200',
     closedDeals: viewer?.closedDeals || '0',
@@ -1291,7 +1289,7 @@ export default function ProfessionalUserProfileScreen() {
           setIsFollowingState(Boolean(res.data.isFollowing));
         }
         if (isSelf && res.data.user) {
-          updateUser({ closedDeals: res.data.user.closedDeals || '3', coverImage: res.data.user.coverImage });
+          updateUser({ closedDeals: res.data.user.closedDeals || '0', coverImage: res.data.user.coverImage });
         }
       }
     } catch (e) {
@@ -1571,92 +1569,6 @@ export default function ProfessionalUserProfileScreen() {
     }
   };
 
-  const getFallbackDeals = (username: string) => {
-    const key = (username || '').toLowerCase();
-    if (key.includes('shree')) {
-      return [
-        { id: '1', title: 'Grade-A Tech Park SEZ Tower A', location: 'Outer Ring Road, Bangalore', price: '$42,000,000', capRate: '8.4% Cap Rate', type: 'Institutional IT Campus', date: 'Aug 2026', status: 'Verified Institutional Settlement', sqft: '92,000 sq ft' },
-        { id: '2', title: 'Manyata Tech Park Commercial Wing', location: 'Hebbal, Bangalore', price: '$28,500,000', capRate: '8.1% Cap Rate', type: 'Grade-A Corporate Office', date: 'Jun 2026', status: 'Verified Institutional Settlement', sqft: '65,000 sq ft' },
-        { id: '3', title: 'Whitefield Corporate Center', location: 'Whitefield, Bangalore', price: '$19,200,000', capRate: '8.7% Cap Rate', type: '100% Leased Tech Hub', date: 'Apr 2026', status: 'Verified Institutional Settlement', sqft: '48,000 sq ft' },
-        { id: '4', title: 'Electronic City Tech Hub Block B', location: 'Electronic City, Bangalore', price: '$14,800,000', capRate: '9.0% Cap Rate', type: 'Commercial Office Tower', date: 'Jan 2026', status: 'Verified Institutional Settlement', sqft: '36,000 sq ft' },
-      ];
-    }
-    if (key.includes('logesh')) {
-      return [
-        { id: '1', title: 'Margaret River Commercial Vineyard', location: 'Western Australia', price: '$18,500,000', capRate: '7.8% Cap Rate', type: '140-Acre Agricultural Estate & Winery', date: 'Jul 2026', status: 'Verified Institutional Settlement', sqft: '140 Acres' },
-        { id: '2', title: 'Kyoto Forest Eco-Luxury Retreat', location: 'Kyoto, Japan', price: '$12,400,000', capRate: '8.5% Cap Rate', type: 'Boutique Hospitality Estate', date: 'May 2026', status: 'Verified Institutional Settlement', sqft: '28,000 sq ft' },
-        { id: '3', title: 'Uluwatu Oceanfront Resort', location: 'Bali, Indonesia', price: '$24,000,000', capRate: '9.2% Cap Rate', type: 'Luxury Hospitality Parcel', date: 'Feb 2026', status: 'Verified Institutional Settlement', sqft: '85,000 sq ft' },
-      ];
-    }
-    if (key.includes('ajmal')) {
-      return [
-        { id: '1', title: 'Palm Jumeirah Signature Villa', location: 'Palm Jumeirah, Dubai, UAE', price: '$24,000,000', capRate: '6.5% Yield', type: 'Ultra-Luxury Beachfront Mansion', date: 'Aug 2026', status: 'Verified Institutional Settlement', sqft: '14,500 sq ft' },
-        { id: '2', title: 'Emirates Hills Golf Course Estate', location: 'Dubai, UAE', price: '$18,200,000', capRate: '7.1% Yield', type: 'Private Gated Golf Villa', date: 'Jun 2026', status: 'Verified Institutional Settlement', sqft: '12,000 sq ft' },
-        { id: '3', title: 'Marine Drive Waterfront Penthouse', location: 'Kochi, Kerala', price: '$6,500,000', capRate: '7.6% Yield', type: 'Luxury Panoramic Penthouse', date: 'Mar 2026', status: 'Verified Institutional Settlement', sqft: '6,800 sq ft' },
-      ];
-    }
-    if (key.includes('bava')) {
-      return [
-        { id: '1', title: 'Poes Garden Ultra Luxury Penthouse', location: 'Poes Garden, Chennai, TN', price: '$6,200,000', capRate: '7.2% Yield', type: 'Bespoke Architectural Penthouse', date: 'Jul 2026', status: 'Verified Institutional Settlement', sqft: '5,800 sq ft' },
-        { id: '2', title: 'Boat Club Road Contemporary Estate', location: 'RA Puram, Chennai, TN', price: '$8,400,000', capRate: '6.8% Yield', type: 'Modern Custom Villa', date: 'May 2026', status: 'Verified Institutional Settlement', sqft: '7,200 sq ft' },
-      ];
-    }
-    if (key.includes('akshtr') || key.includes('akshat')) {
-      return [
-        { id: '1', title: 'OMR Cyber Park Tower B', location: 'OMR IT Corridor, Chennai, TN', price: '$35,000,000', capRate: '8.8% Cap Rate', type: 'Fortune 500 Leased IT Tower', date: 'Aug 2026', status: 'Verified Institutional Settlement', sqft: '110,000 sq ft' },
-        { id: '2', title: 'Tidel Park Commercial Hub', location: 'Taramani, Chennai, TN', price: '$21,500,000', capRate: '8.4% Cap Rate', type: 'Grade-A Commercial Space', date: 'Jun 2026', status: 'Verified Institutional Settlement', sqft: '75,000 sq ft' },
-      ];
-    }
-    if (key.includes('prasanth')) {
-      return [
-        { id: '1', title: 'Star Island Waterfront Estate', location: 'Miami Beach, Florida', price: '$19,800,000', capRate: '6.2% Yield', type: 'Mega-Yacht Deepwater Villa', date: 'Jul 2026', status: 'Verified Institutional Settlement', sqft: '11,500 sq ft' },
-        { id: '2', title: 'Fisher Island Luxury Penthouse', location: 'Fisher Island, Miami, FL', price: '$14,500,000', capRate: '6.9% Yield', type: 'Private Island Luxury Condo', date: 'May 2026', status: 'Verified Institutional Settlement', sqft: '8,200 sq ft' },
-      ];
-    }
-    if (key.includes('aswin')) {
-      return [
-        { id: '1', title: 'Aswin Real Estate Prime Commercial Acquisition', location: 'Chennai, Tamil Nadu · Luxury & Commercial Assets', price: '$12,500,000', capRate: '8.4% Cap Rate', type: 'Institutional Commercial Asset', date: '2026', status: 'Verified Institutional Settlement', sqft: '45,000 sq ft' },
-      ];
-    }
-    if (key.includes('vignesh') || key.includes('vicky')) {
-      return [
-        { id: '1', title: 'Beverly Hills Sunset Estate Acquisition', location: 'Beverly Hills, California', price: '$15,800,000', capRate: '6.4% Yield', type: 'Ultra-Luxury Custom Architectural Landmark', date: '2026', status: 'Verified Institutional Settlement', sqft: '9,500 sq ft' },
-      ];
-    }
-    if (key.includes('yashwanth') || key.includes('cinemahub')) {
-      return [
-        { id: '1', title: 'Yashwanth Realty Grade-A Corporate Hub', location: 'Chennai & Bangalore', price: '$13,200,000', capRate: '8.5% Cap Rate', type: 'Prime Institutional Commercial Hub', date: '2026', status: 'Verified Institutional Settlement', sqft: '50,000 sq ft' },
-      ];
-    }
-    if (key.includes('sophia')) {
-      return [
-        { id: '1', title: 'Beverly Hills Syndicate Share Acquisition', location: 'Beverly Hills, California', price: '$12,500,000', capRate: '6.8% Yield', type: 'Luxury Fractional House Share', date: 'Jul 2026', status: 'Verified Institutional Settlement', sqft: '9,500 sq ft' },
-        { id: '2', title: 'Geneva Lakeside Residence Co-Ownership', location: 'Geneva, Switzerland', price: '$8,900,000', capRate: '5.9% Yield', type: 'Private Family Office Syndicate', date: 'May 2026', status: 'Verified Institutional Settlement', sqft: '6,200 sq ft' },
-      ];
-    }
-    if (key.includes('david')) {
-      return [
-        { id: '1', title: 'Beverly Hills Co-Ownership Landmark', location: 'Beverly Hills, California', price: '$12,500,000', capRate: '6.8% Yield', type: 'Bespoke Co-Ownership Syndicate', date: 'Aug 2026', status: 'Verified Institutional Settlement', sqft: '9,500 sq ft' },
-        { id: '2', title: 'Mayfair Commercial Townhouse', location: 'London, United Kingdom', price: '$18,500,000', capRate: '6.2% Cap Rate', type: 'Prime Commercial Co-Ownership', date: 'Jun 2026', status: 'Verified Institutional Settlement', sqft: '8,400 sq ft' },
-        { id: '3', title: 'Kensington High Street Retail Hub', location: 'London, United Kingdom', price: '$14,200,000', capRate: '7.1% Cap Rate', type: 'Institutional Asset Settlement', date: 'Mar 2026', status: 'Verified Institutional Settlement', sqft: '12,000 sq ft' },
-      ];
-    }
-    if (key.includes('marcus')) {
-      return [
-        { id: '1', title: 'Manhattan Mixed-Use Asset Syndicate', location: 'New York, NY', price: '$22,000,000', capRate: '7.4% Cap Rate', type: 'Commercial Syndicate Settlement', date: 'Aug 2026', status: 'Verified Institutional Settlement', sqft: '35,000 sq ft' },
-        { id: '2', title: 'Beverly Hills House Share Deeded Title', location: 'Beverly Hills, California', price: '$12,500,000', capRate: '6.8% Yield', type: 'Deeded Fractional Title', date: 'Jul 2026', status: 'Verified Institutional Settlement', sqft: '9,500 sq ft' },
-      ];
-    }
-    if (key.includes('sai') || key === 'self') {
-      return [
-        { id: '1', title: 'Coventry Corporate Headquarters', location: 'Coventry, United Kingdom', price: '$16,500,000', capRate: '8.2% Cap Rate', type: 'Institutional Grade-A Office Hub', date: 'Aug 2026', status: 'Verified Institutional Settlement', sqft: '52,000 sq ft' },
-        { id: '2', title: 'Anna Nagar Prime Retail Flagship', location: 'Chennai, Tamil Nadu', price: '$9,200,000', capRate: '8.9% Cap Rate', type: 'High-Street Multi-Brand Retail', date: 'Jun 2026', status: 'Verified Institutional Settlement', sqft: '34,000 sq ft' },
-        { id: '3', title: 'OMR Expressway IT Campus Block A', location: 'Chennai, Tamil Nadu', price: '$26,000,000', capRate: '8.6% Cap Rate', type: 'Commercial Tech Park Syndication', date: 'Apr 2026', status: 'Verified Institutional Settlement', sqft: '88,000 sq ft' },
-      ];
-    }
-    return [];
-  };
-
   const handleOpenFollowersModal = async () => {
     setIsFollowersModalOpen(true);
     setIsLoadingFollowers(true);
@@ -1719,10 +1631,10 @@ export default function ProfessionalUserProfileScreen() {
       if (res.data && Array.isArray(res.data.deals) && res.data.deals.length > 0) {
         setClosedDealsList(res.data.deals);
       } else {
-        setClosedDealsList(getFallbackDeals(profileUser?.username || 'sai'));
+        setClosedDealsList([]);
       }
     } catch (error) {
-      setClosedDealsList(getFallbackDeals(profileUser?.username || 'sai'));
+      setClosedDealsList([]);
     } finally {
       setIsLoadingDeals(false);
     }
@@ -1906,8 +1818,6 @@ export default function ProfessionalUserProfileScreen() {
       _id: `reel-${Date.now()}`,
       title: reelTitle.trim(),
       location: reelLocation.trim() || 'Coventry, United Kingdom',
-      aiMatch: Math.floor(Math.random() * 4) + 96,
-      insight: 'Strong engagement expected based on similar recent listings.',
       likes: 0,
       likesCount: 0,
       comments: [],
@@ -2053,15 +1963,9 @@ export default function ProfessionalUserProfileScreen() {
       ? { ...fallbackUser, ...data.user }
       : fallbackUser);
 
-  const calculatedClosedDeals = String(
-    baseProfileUser?.closedDeals && baseProfileUser.closedDeals !== '0'
-      ? baseProfileUser.closedDeals
-      : (getFallbackDeals(baseProfileUser?.username || 'sai').length.toString())
-  );
-
   const profileUser = {
     ...baseProfileUser,
-    closedDeals: calculatedClosedDeals,
+    closedDeals: baseProfileUser?.closedDeals || '0',
   };
   const loadedContact = contactDetails.targetId === targetId ? contactDetails : null;
   const savedEmail = loadedContact?.email || (isSelf ? (profileUser.email || viewer?.email) : null);
@@ -2110,13 +2014,7 @@ export default function ProfessionalUserProfileScreen() {
   const textMuted = isDark ? '#8B9BB4' : '#64748B';
   const goldPrimary = isDark ? '#E6B800' : '#D97706';
 
-  const defaultHeadline =
-    profileUser?.headline ||
-    (isSelf ? 'Principal Real Estate Broker & Portfolio Advisor' : 'Certified Real Estate Advisor @ BoolokOne Network');
-  const defaultLocation = profileUser?.location || (isSelf ? 'Chennai, Tamil Nadu · Prime Assets' : 'Global Real Estate Network');
-  const defaultBio =
-    profileUser?.bio ||
-    'Principal Broker overseeing premium residential estates, commercial office syndication, and institutional real estate acquisitions. Specialized in turnkey acquisitions and AI-driven valuation models.';
+  const { headline: defaultHeadline, location: defaultLocation, bio: defaultBio } = profileDetails(profileUser, isSelf);
   const rawMutuals = (profileUser?.mutuals || '').trim();
   const mutualsText = (rawMutuals && !rawMutuals.includes('Logeshwaran A, Logeshwaran A'))
     ? rawMutuals
@@ -2188,7 +2086,7 @@ export default function ProfessionalUserProfileScreen() {
             <View style={styles.coverControlsRow}>
               <View style={[styles.coverBrandBadge, isSmallMobile && { paddingHorizontal: 8 }]}>
                 <BoolokLogo size={isSmallMobile ? 14 : 16} color="#ffffff" />
-                <Text numberOfLines={1} style={styles.coverBrandText}>{isSmallMobile ? 'BoolokOne ELITE' : 'BoolokOne ELITE BROKERAGE'}</Text>
+                <Text numberOfLines={1} style={styles.coverBrandText}>BoolokOne</Text>
               </View>
               {isSelf && <Pressable accessibilityRole="button" accessibilityLabel="Edit profile banner" hitSlop={4} onPress={() => setIsBannerEditorOpen(true)} style={({ pressed }) => [styles.editBannerButton, { opacity: pressed ? 0.8 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] }]}><MaterialIcons name="photo-camera" size={18} color="#111827" /><Text style={{ color: '#111827', fontWeight: '700', fontSize: 12 }}>Edit banner</Text></Pressable>}
             </View>
@@ -2244,7 +2142,7 @@ export default function ProfessionalUserProfileScreen() {
                 {isSelf ? (
                   <View
                     style={[
-                      styles.avatarVerifiedBadge,
+                      styles.avatarEditBadge,
                       {
                         backgroundColor: '#daa520',
                         borderRadius: 14,
@@ -2259,11 +2157,7 @@ export default function ProfessionalUserProfileScreen() {
                   >
                     <MaterialIcons name="photo-camera" size={isMobile ? 13 : 16} color="#000000" />
                   </View>
-                ) : (
-                  <View style={[styles.avatarVerifiedBadge, { borderColor: cardBg, borderWidth: 2 }]}>
-                    <MaterialIcons name="verified" size={isMobile ? 16 : 20} color="#0095f6" />
-                  </View>
-                )}
+                ) : null}
               </Pressable>
 
               {/* Right Side Affiliation & Logo Badge */}
@@ -2298,11 +2192,11 @@ export default function ProfessionalUserProfileScreen() {
                       isSmallMobile && { fontSize: 11 },
                     ]}
                   >
-                    BoolokOne Real Estate Group
+                    BoolokOne Member
                   </Text>
                   {!isSmallMobile && (
                     <Text style={[styles.affiliationSubtitle, { color: textMuted }]}>
-                      Institutional Valuation & CRE
+                      Community profile
                     </Text>
                   )}
                 </View>
@@ -2315,8 +2209,6 @@ export default function ProfessionalUserProfileScreen() {
                 <Text style={[styles.profileFullName, { color: textPrimary }]}>
                   {profileUser.fullName || (isSelf ? viewer?.fullName || 'User' : 'Advisor')}
                 </Text>
-                <MaterialIcons name="verified" size={20} color="#0095f6" />
-                <Text style={[styles.profileDegree, { color: textMuted }]}>· 1st (Verified Member)</Text>
               </View>
 
               {/* Editable Username for Self */}
@@ -2407,7 +2299,7 @@ export default function ProfessionalUserProfileScreen() {
                     <Text style={{ fontWeight: '800', color: goldPrimary, textDecorationLine: 'underline' }}>
                       {profileUser.closedDeals || '0'}
                     </Text>{' '}
-                    {Number(profileUser.closedDeals || '0') === 1 ? 'Closed Deal' : 'Closed Deals'}
+                    {Number(profileUser.closedDeals || '0') === 1 ? 'Closed Deal (self-reported)' : 'Closed Deals (self-reported)'}
                   </Text>
                 </Pressable>
               </View>
@@ -3449,7 +3341,7 @@ export default function ProfessionalUserProfileScreen() {
           </View>
         </Modal>
 
-        {/* REAL-TIME VERIFIED CLOSED DEALS & TRANSACTIONS MODAL */}
+        {/* CLOSED DEALS & TRANSACTIONS MODAL */}
         <Modal
           visible={isClosedDealsModalOpen}
           transparent
@@ -3461,15 +3353,14 @@ export default function ProfessionalUserProfileScreen() {
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: borderColor, paddingBottom: 14 }}>
                 <View>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                    <MaterialIcons name="verified" size={18} color={goldPrimary} />
                     <Text style={{ fontSize: 17, fontWeight: '800', color: textPrimary }}>
                       {profileUser.fullName}'s Closed Deals
                     </Text>
                   </View>
                   <Text style={{ color: textMuted, fontSize: 12, marginTop: 2 }}>
                     {closedDealsList.length === 0
-                      ? 'Currently no deals are closed'
-                      : `${closedDealsList.length} verified institutional & commercial ${closedDealsList.length === 1 ? 'transaction' : 'transactions'}`}
+                      ? 'No completed transaction records available'
+                      : `${closedDealsList.length} recorded ${closedDealsList.length === 1 ? 'transaction' : 'transactions'}`}
                   </Text>
                 </View>
                 <Pressable onPress={() => setIsClosedDealsModalOpen(false)} style={{ padding: 4 }}>
@@ -3481,7 +3372,7 @@ export default function ProfessionalUserProfileScreen() {
                 {isLoadingDeals ? (
                   <View style={{ paddingVertical: 36, alignItems: 'center' }}>
                     <ActivityIndicator size="small" color={goldPrimary} />
-                    <Text style={{ color: textMuted, fontSize: 12, marginTop: 8 }}>Loading verified transaction ledger...</Text>
+                    <Text style={{ color: textMuted, fontSize: 12, marginTop: 8 }}>Loading transaction history...</Text>
                   </View>
                 ) : closedDealsList.length > 0 ? (
                   closedDealsList.map((deal: any, idx: number) => {
@@ -3519,9 +3410,9 @@ export default function ProfessionalUserProfileScreen() {
 
                         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: borderColor }}>
                           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                            <MaterialIcons name="verified-user" size={14} color="#3b82f6" />
+                            <MaterialIcons name="receipt-long" size={14} color="#3b82f6" />
                             <Text style={{ color: '#38bdf8', fontSize: 11, fontWeight: '700' }}>
-                              {deal.status || 'Verified Settlement'}
+                              {deal.status || 'Recorded transaction'}
                             </Text>
                           </View>
                           <Text style={{ color: textMuted, fontSize: 11 }}>
@@ -3535,10 +3426,10 @@ export default function ProfessionalUserProfileScreen() {
                   <View style={{ paddingVertical: 36, alignItems: 'center' }}>
                     <MaterialIcons name="handshake" size={44} color={textMuted} />
                     <Text style={{ color: textPrimary, fontSize: 15, fontWeight: '700', marginTop: 12 }}>
-                      Currently no deals are closed
+                      No completed transaction records available
                     </Text>
                     <Text style={{ color: textMuted, fontSize: 12.5, textAlign: 'center', marginTop: 6, paddingHorizontal: 20 }}>
-                      When {profileUser.fullName} closes commercial or residential syndications, they will be verified and recorded here.
+                      No completed transaction records are available for this member.
                     </Text>
                   </View>
                 )}
@@ -4041,7 +3932,6 @@ export default function ProfessionalUserProfileScreen() {
                         <View style={{ marginLeft: 12, flex: 1 }}>
                           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                             <Text style={{ color: '#ffffff', fontWeight: '700', fontSize: 13.5 }}>{u.fullName || u.username}</Text>
-                            <MaterialIcons name="verified" size={14} color="#0095f6" />
                           </View>
                           <Text style={{ color: '#8b9bb4', fontSize: 11.5 }}>@{u.username || 'member'}</Text>
                         </View>
@@ -4098,7 +3988,7 @@ export default function ProfessionalUserProfileScreen() {
                 Sign Out of BoolokOne
               </Text>
               <Text style={[styles.signOutModalDesc, { color: textSecondary }]}>
-                Are you sure you want to sign out? You will need your credentials to sign back in and access your portfolio and dashboard.
+                Are you sure you want to sign out? You will need your credentials to sign back in and access your portfolio and reels.
               </Text>
 
               {/* Active User Summary Card */}
@@ -4185,7 +4075,7 @@ export default function ProfessionalUserProfileScreen() {
                       {profileUser.fullName || viewer?.fullName || 'User'}
                     </Text>
                     <Text style={[styles.contactModalSubtitle, { color: textMuted }]}>
-                      Verified Member Contact Info
+                      Member Contact Info
                     </Text>
                   </View>
                 </View>
@@ -4279,7 +4169,7 @@ export default function ProfessionalUserProfileScreen() {
                       BoolokOne Global Real Estate Network
                     </Text>
                     <Text style={{ color: textSecondary, fontSize: 12, marginTop: 2 }}>
-                      Institutional Commercial Real Estate & High-Value Assets
+                      Member of the BoolokOne community
                     </Text>
                   </View>
                 </View>
@@ -4297,16 +4187,21 @@ export default function ProfessionalUserProfileScreen() {
                   </View>
                 </View>
 
-                {/* Verification Status */}
+                {/* Contact verification is private and does not imply identity verification. */}
                 <View style={[styles.contactItemRow, { borderBottomWidth: 0 }]}>
                   <View style={[styles.contactItemIconBox, { backgroundColor: isDark ? '#162235' : '#F1F5F9' }]}>
-                    <MaterialIcons name="verified" size={20} color="#0095f6" />
+                    <MaterialIcons name="person-outline" size={20} color={textSecondary} />
                   </View>
                   <View style={{ flex: 1, marginLeft: 14 }}>
                     <Text style={[styles.contactItemLabel, { color: textMuted }]}>MEMBERSHIP STATUS</Text>
-                    <Text style={[styles.contactItemValue, { color: '#0095f6', fontWeight: '700' }]}>
-                      Verified Advisor · 1st Degree Member
-                    </Text>
+                    <Text style={[styles.contactItemValue, { color: textPrimary }]}>BoolokOne Member</Text>
+                    {isSelf && (
+                      <Text style={{ color: textSecondary, fontSize: 12, lineHeight: 20, marginTop: 4 }}>
+                        Email: {profileUser.isEmailVerified === true ? 'Verified' : 'Not verified'}{'\n'}
+                        Phone: {profileUser.isPhoneVerified === true ? 'Verified' : 'Not verified'}{'\n'}
+                        Contact verification does not verify identity or professional credentials.
+                      </Text>
+                    )}
                   </View>
                 </View>
               </ScrollView>
@@ -4745,7 +4640,7 @@ const styles = StyleSheet.create({
     borderWidth: 4,
     borderColor: '#0c1626',
   },
-  avatarVerifiedBadge: {
+  avatarEditBadge: {
     position: 'absolute',
     bottom: 4,
     right: 4,
@@ -5379,32 +5274,6 @@ const styles = StyleSheet.create({
   reelImage: {
     width: '100%',
     height: '100%',
-  },
-  reelMatchBadge: {
-    position: 'absolute',
-    top: 16,
-    left: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#000000',
-    borderWidth: 1,
-    borderColor: '#e6b800',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 20,
-    zIndex: 10,
-  },
-  reelMatchDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#e6b800',
-    marginRight: 6,
-  },
-  reelMatchText: {
-    color: '#e6b800',
-    fontWeight: '800',
-    fontSize: 11,
   },
   centerPlayOverlay: {
     position: 'absolute',

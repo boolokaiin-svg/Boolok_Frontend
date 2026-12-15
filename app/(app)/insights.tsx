@@ -482,7 +482,7 @@ const VideoItem = ({
 
   // Follow author state
   const authorId = item.author?._id || item.author?.id || item.author?.username || 'sai';
-  const authorName = item.authorName || item.author?.fullName || item.author?.name || 'Verified Advisor';
+  const authorName = item.authorName || item.author?.fullName || item.author?.name || 'BoolokOne Member';
   const authorHandle = item.author?.username ? `@${item.author.username}` : '@boolok_pro';
   const authorAvatar = item.author?.profilePicture || item.author?.avatar;
 
@@ -1019,8 +1019,7 @@ const VideoItem = ({
       id: item._id,
       title: item.title,
       location: item.location,
-      insight: item.insight,
-      aiMatch: item.aiMatch,
+      caption: item.caption || '',
       likes: likesCount,
       videoUrl: item.videoUrl,
       thumbnail: item.thumbnail || item.poster,
@@ -1265,7 +1264,7 @@ const VideoItem = ({
       type: 'REEL_SHARE',
       reelId: String(item._id || item.id),
       title: item.title || 'Luxury Property Reel',
-      authorName: authorName || 'Verified Broker',
+      authorName: authorName || 'BoolokOne Member',
       authorAvatar: authorAvatar || null,
       thumbnail: posterUrl || null,
       location: item.location || (item.property?.city ? `${item.property.city}, ${item.property.state || ''}` : '') || 'Featured Property',
@@ -1553,7 +1552,7 @@ const VideoItem = ({
         )}
       </TouchableOpacity>
 
-      {/* ── Top Bar Overlay: Slim AI Match + Sound + Clear View Toggle ── */}
+      {/* ── Top Bar Overlay: Sound + Clear View Toggle ── */}
       {!clearView && (
       <View
         style={[
@@ -1562,16 +1561,6 @@ const VideoItem = ({
         ]}
         pointerEvents="box-none"
       >
-        {/* Left: AI Match micro badge */}
-        <View style={[styles.topLeftContainer, isMobile && { marginLeft: 48 }]}>
-          <View style={styles.aiMatchBadge}>
-            <View style={[styles.pulseDot, { backgroundColor: theme.primary }]} />
-            <Text style={[styles.aiMatchText, { color: theme.primary }]}>
-              {item.aiMatch || 96}% MATCH
-            </Text>
-          </View>
-        </View>
-
         {/* Right: Sound Toggle + Clear View Toggle */}
         <View style={styles.topRightContainer}>
           <TouchableOpacity
@@ -1728,7 +1717,6 @@ const VideoItem = ({
             activeOpacity={0.8}
           >
             <Text style={styles.authorNameText} numberOfLines={1}>{authorName}</Text>
-            <MaterialIcons name="verified" size={13} color="#38bdf8" style={{ marginLeft: 3 }} />
           </TouchableOpacity>
 
           {!isUploadedByMe && (
@@ -1767,16 +1755,16 @@ const VideoItem = ({
           </View>
         )}
 
-        {/* AI Insight - Collapsed micro-pill, expands on tap */}
-        {Boolean(item.insight) && (
+        {/* Author caption - expands on tap */}
+        {Boolean(item.caption) && (
           <TouchableOpacity
             onPress={() => setExpandedInsight(!expandedInsight)}
             activeOpacity={0.8}
             style={styles.insightContainer}
           >
             <View style={styles.insightHeader}>
-              <MaterialCommunityIcons name="auto-fix" size={12} color={theme.primary} />
-              <Text style={[styles.insightTitle, { color: theme.primary }]}>AI Insight</Text>
+              <MaterialCommunityIcons name="text" size={12} color={theme.primary} />
+              <Text style={[styles.insightTitle, { color: theme.primary }]}>Caption</Text>
               <MaterialIcons
                 name={expandedInsight ? 'keyboard-arrow-up' : 'keyboard-arrow-down'}
                 size={16}
@@ -1786,7 +1774,7 @@ const VideoItem = ({
             </View>
             {expandedInsight && (
               <Text style={styles.insightText} numberOfLines={3}>
-                {item.insight}
+                {item.caption}
               </Text>
             )}
           </TouchableOpacity>
@@ -2387,7 +2375,6 @@ export function UploadModal({ visible, onClose, onUploaded, theme, isDark, user 
             fullName: effectiveAuthor,
             username: user?.username || 'you',
             profilePicture: user?.profilePicture || null,
-            isVerified: true,
           },
           poster: finalPoster,
           thumbnail: finalPoster,
@@ -2885,8 +2872,6 @@ function ReelsInsightsScreen() {
           location: r.location || '',
           authorName: r.authorName || r.author?.fullName || '',
           caption: r.caption || '',
-          aiMatch: r.aiMatch ?? 95,
-          insight: r.insight || r.caption || '',
           likes: r.likesCount ?? (Array.isArray(r.likes) ? r.likes.length : 0),
           likesCount: r.likesCount ?? (Array.isArray(r.likes) ? r.likes.length : 0),
           isLiked: Boolean(r.isLiked),
@@ -2897,7 +2882,6 @@ function ReelsInsightsScreen() {
             fullName: r.authorName || r.author?.fullName || 'BoolokOne Member',
             username: r.author?.username || 'member',
             profilePicture: r.author?.profilePicture || null,
-            isVerified: true,
           },
           poster: r.poster || r.thumbnail || resolveCoverUrl(r),
           thumbnail: r.thumbnail || r.poster || resolveCoverUrl(r),
@@ -2968,11 +2952,9 @@ function ReelsInsightsScreen() {
     const mapped = {
       _id: newReel._id || `reel-${Date.now()}`,
       title: newReel.title || 'Untitled Property Reel',
-      location: newReel.location || 'Verified Property',
+      location: newReel.location || '',
       authorName: authorDisplayName,
       caption: newReel.caption || '',
-      aiMatch: newReel.aiMatch ?? 96,
-      insight: newReel.insight || newReel.caption || 'Verified high-yield architectural listing.',
       likes: newReel.likesCount ?? 0,
       likesCount: newReel.likesCount ?? 0,
       isLiked: false,
@@ -2983,7 +2965,6 @@ function ReelsInsightsScreen() {
         fullName: authorDisplayName,
         username: user?.username || 'you',
         profilePicture: user?.profilePicture || null,
-        isVerified: true,
       },
       poster: chosenPoster,
       thumbnail: chosenPoster,
@@ -3272,7 +3253,7 @@ function ReelsInsightsScreen() {
                   </View>
                 </View>
                 <Text style={[typography.bodyMd, { color: theme.onSurfaceVariant, marginTop: 4 }]}>
-                  High-yield commercial drone tours and AI-verified land acquisitions.
+                  Property tours, drone videos and listings shared by the community.
                 </Text>
               </View>
 
@@ -3524,39 +3505,13 @@ const styles = StyleSheet.create({
     right: 12,
     zIndex: 20,
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-end',
     alignItems: 'center',
-  },
-  topLeftContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
   },
   topRightContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-  },
-  aiMatchBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(249, 192, 61, 0.3)',
-  },
-  pulseDot: {
-    width: 5,
-    height: 5,
-    borderRadius: 2.5,
-    marginRight: 4,
-  },
-  aiMatchText: {
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 0.4,
   },
   soundBtn: {
     width: 32,

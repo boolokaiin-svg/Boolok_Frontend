@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../context/ThemeContext';
 import { spacing, typography, radius } from '../constants/theme';
 
@@ -50,6 +51,7 @@ async function setConsentDismissed(): Promise<void> {
 
 export default function StorageConsentBanner() {
   const { theme } = useTheme();
+  const insets = useSafeAreaInsets();
   const [visible, setVisible] = useState(false);
   const slideAnim = React.useRef(new Animated.Value(120)).current;
 
@@ -89,6 +91,9 @@ export default function StorageConsentBanner() {
         styles.banner,
         {
           backgroundColor: theme.surfaceContainer,
+          paddingBottom: Math.max(insets.bottom, Platform.OS === 'ios' ? spacing.xl : spacing.md),
+          left: insets.left,
+          right: insets.right,
           borderTopColor: theme.outlineVariant,
           shadowColor: '#000',
           shadowOffset: { width: 0, height: -4 },

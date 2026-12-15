@@ -70,7 +70,7 @@ export default function LoginScreen() {
         }
         if (response.data.token) {
           await signIn(response.data.token, response.data.user);
-          router.push('/(app)/dashboard');
+          router.replace('/(app)/insights');
         }
       } catch (error: any) {
         const msg =
@@ -119,7 +119,7 @@ export default function LoginScreen() {
         await signIn(response.data.token, response.data.user);
         setSubmitState('success');
         setTimeout(() => {
-          router.push('/(app)/feed'); // matches main_dashboard_boolok_gpt.html
+          router.replace('/(app)/insights');
         }, 1000);
       }
     } catch (error: any) {

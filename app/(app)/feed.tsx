@@ -1125,7 +1125,7 @@ export default function ProfessionalSocialFeedScreen({ focusedPostId }: { focuse
                 {Boolean(user?.coverImage) && <Image source={{ uri: resolveImageUrl(user?.coverImage)! }} style={StyleSheet.absoluteFillObject} resizeMode="cover" />}
                 <View style={styles.bannerBadge}>
                   <BoolokLogo size={18} color="#ffffff" />
-                  <Text style={styles.bannerBadgeText}>BoolokOne ELITE</Text>
+                  <Text style={styles.bannerBadgeText}>BoolokOne</Text>
                 </View>
               </LinearGradient>
 
@@ -1135,9 +1135,7 @@ export default function ProfessionalSocialFeedScreen({ focusedPostId }: { focuse
                 style={styles.profileAvatarWrapper}
               >
                 <UserAvatar user={user} size={64} style={styles.profileAvatar} />
-                <View style={styles.avatarPlusBadge}>
-                  <MaterialIcons name="verified" size={14} color="#000000" />
-                </View>
+
               </Pressable>
 
               {/* Identity & Professional Title */}
@@ -1149,7 +1147,7 @@ export default function ProfessionalSocialFeedScreen({ focusedPostId }: { focuse
                   {user?.fullName || user?.username || 'BoolokOne Member'}
                 </Text>
                 <Text style={styles.profileRoleText}>
-                  {user?.headline || 'Elite Real Estate Broker & Commercial Portfolio Lead'}
+                  {user?.headline || 'BoolokOne Member'}
                 </Text>
                 <Text style={styles.profileLocationText}>
                   {user?.location || 'Prime Commercial Assets'}
@@ -1420,12 +1418,6 @@ export default function ProfessionalSocialFeedScreen({ focusedPostId }: { focuse
                           {author.degree && (
                             <Text style={styles.postAuthorDegree}> · {author.degree}</Text>
                           )}
-                          <MaterialIcons
-                            name="verified"
-                            size={14}
-                            color="#0095f6"
-                            style={{ marginLeft: 4 }}
-                          />
                         </View>
                         <Text style={styles.postAuthorTitle} numberOfLines={1}>
                           {authorTitle}
@@ -1701,7 +1693,7 @@ export default function ProfessionalSocialFeedScreen({ focusedPostId }: { focuse
         </View>
 
         {/* ═══════════════════════════════════════════════════════════════════════
-            RIGHT COLUMN: BoolokOne News & Suggested Elite Real Estate Advisors
+            RIGHT COLUMN: BoolokOne News & Suggested Members
         ════════════════════════════════════════════════════════════════════════ */}
         {(isDesktop || isTablet) && (
           <View style={styles.rightColumn}>
@@ -2484,7 +2476,6 @@ export default function ProfessionalSocialFeedScreen({ focusedPostId }: { focuse
                             <Text style={{ color: isDark ? '#ffffff' : '#0f172a', fontWeight: '700', fontSize: 14 }}>
                               {u.fullName || u.username}{isMe ? ' (You)' : ''}
                             </Text>
-                            <MaterialIcons name="verified" size={14} color="#0095f6" />
                           </View>
                           <Text style={{ color: isDark ? '#8b9bb4' : '#64748b', fontSize: 12 }}>
                             @{u.username}
@@ -2602,7 +2593,6 @@ export default function ProfessionalSocialFeedScreen({ focusedPostId }: { focuse
                             <Text style={{ color: isDark ? '#ffffff' : '#0f172a', fontWeight: '700', fontSize: 13.5 }}>
                               {fUser.fullName || fUser.username}{isMeF ? ' (You)' : ''}
                             </Text>
-                            <MaterialIcons name="verified" size={14} color="#0095f6" />
                           </View>
                           <Text style={{ color: isDark ? '#8b9bb4' : '#64748b', fontSize: 11.5 }}>
                             @{fUser.username}
@@ -2715,9 +2705,9 @@ export default function ProfessionalSocialFeedScreen({ focusedPostId }: { focuse
                       <Text style={{ color: goldPrimary, fontSize: 11.5, fontWeight: '600', marginTop: 2 }}>
                         📍 {item.location || 'Bangalore, India'}
                       </Text>
-                      {item.insight && (
+                      {item.caption && (
                         <Text style={{ color: isDark ? '#8b9bb4' : '#64748b', fontSize: 11, marginTop: 3 }} numberOfLines={2}>
-                          {item.insight}
+                          {item.caption}
                         </Text>
                       )}
                     </View>
@@ -2762,10 +2752,10 @@ export default function ProfessionalSocialFeedScreen({ focusedPostId }: { focuse
                 </View>
                 <View>
                   <Text style={{ fontSize: 16, fontWeight: '800', color: isDark ? '#ffffff' : '#0f172a' }}>
-                    Real-Time Brokers Near Me
+                    BoolokOne Members
                   </Text>
                   <Text style={{ fontSize: 11, color: isDark ? '#8b9bb4' : '#64748b' }}>
-                    Live GPS radar active · Verified certified real estate advisors in your radius
+                    Explore members of the BoolokOne community
                   </Text>
                 </View>
               </View>
@@ -2777,7 +2767,7 @@ export default function ProfessionalSocialFeedScreen({ focusedPostId }: { focuse
             <ScrollView style={{ marginTop: 12 }} showsVerticalScrollIndicator={false}>
               {suggestedUsers.length === 0 ? (
                 <View style={{ padding: 24, alignItems: 'center' }}>
-                  <Text style={{ color: isDark ? '#8b9bb4' : '#64748b', fontSize: 13 }}>No nearby brokers active in your radius.</Text>
+                  <Text style={{ color: isDark ? '#8b9bb4' : '#64748b', fontSize: 13 }}>No suggested members available.</Text>
                 </View>
               ) : suggestedUsers.map((broker: any) => {
                 const bId = broker.id || broker._id;
@@ -2810,7 +2800,6 @@ export default function ProfessionalSocialFeedScreen({ focusedPostId }: { focuse
                           <Text style={{ color: isDark ? '#ffffff' : '#0f172a', fontWeight: '700', fontSize: 14 }}>
                             {broker.fullName}
                           </Text>
-                          <MaterialIcons name="verified" size={15} color="#0095f6" />
                         </View>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 }}>
                           <Text style={{ color: goldPrimary, fontSize: 11.5, fontWeight: '700' }}>

@@ -240,9 +240,9 @@ export default function BrandVisionScreen() {
           {user ? (
             <HoverButton
               style={styles.navJoin}
-              onPress={() => router.push('/(app)/dashboard')}
+              onPress={() => router.push('/(app)/insights')}
             >
-              <Text style={styles.navJoinText}>Dashboard</Text>
+              <Text style={styles.navJoinText}>Reels</Text>
             </HoverButton>
           ) : (
             <>
@@ -365,8 +365,8 @@ export default function BrandVisionScreen() {
       {/* ── Call to Action ── */}
       <View style={styles.ctaSection}>
         <Text style={styles.ctaHeadline}>Ready to navigate the future?</Text>
-        <HoverButton style={styles.ctaButton} onPress={() => router.push(user ? '/(app)/dashboard' : '/(auth)/login')}>
-          <Text style={styles.ctaButtonText}>{user ? 'Go to Dashboard →' : 'Sign In to Start →'}</Text>
+        <HoverButton style={styles.ctaButton} onPress={() => router.push(user ? '/(app)/insights' : '/(auth)/login')}>
+          <Text style={styles.ctaButtonText}>{user ? 'Watch Reels →' : 'Sign In to Start →'}</Text>
         </HoverButton>
       </View>
 

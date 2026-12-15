@@ -115,7 +115,7 @@ export default function WelcomeScreen() {
             {/* Action Button */}
             <Animated.View entering={FadeInUp.duration(600).delay(600)} style={styles.actionContainer}>
               <Pressable
-                onPress={() => router.push('/(app)/feed')}
+                onPress={() => router.replace('/(app)/insights')}
                 style={({ pressed, hovered }: any) => [
                   styles.goBtn,
                   (pressed || hovered) && styles.goBtnHovered,

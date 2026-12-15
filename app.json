@@ -4,7 +4,7 @@
     "slug": "boolokai",
     "version": "1.0.0",
     "scheme": "boolokgpt",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
@@ -19,6 +19,7 @@
     },
     "android": {
       "package": "com.boolokgpt",
+      "edgeToEdgeEnabled": true,
       "usesCleartextTraffic": false,
       "adaptiveIcon": {
         "backgroundColor": "#151513",
@@ -39,6 +40,16 @@
       "expo-splash-screen",
       "expo-secure-store",
       "expo-video",
+      "./plugins/withResizableActivity",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
+          }
+        }
+      ],
       [
         "@react-native-google-signin/google-signin",
         {
