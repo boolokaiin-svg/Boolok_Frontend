@@ -8,6 +8,7 @@ import React, {
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { API_BASE_URL } from '../lib/api';
+import { unregisterPushDevice } from '../lib/pushNotifications';
 
 const TOKEN_KEY = 'userToken';
 const USER_KEY = 'userData';
@@ -91,6 +92,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             });
             if (apiRes.status === 401 || apiRes.status === 403) {
               console.warn('[auth] Stored session token is expired or invalid. Clearing credentials.');
+              try { await unregisterPushDevice(storedToken); } catch {}
               await removeValue(TOKEN_KEY);
               await removeValue(USER_KEY);
               setToken(null);
@@ -128,6 +130,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signOut = async () => {
+    try { await unregisterPushDevice(token); }
+    catch { console.warn('[push] Could not unregister device while signing out.'); }
     await removeValue(FOLLOWING_SET_KEY);
     await removeValue(TOKEN_KEY);
     await removeValue(USER_KEY);

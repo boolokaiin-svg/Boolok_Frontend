@@ -28,7 +28,8 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "softwareKeyboardLayoutMode": "resize"
+      "softwareKeyboardLayoutMode": "resize",
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -54,6 +55,13 @@
         "@react-native-google-signin/google-signin",
         {
           "iosUrlScheme": "com.googleusercontent.apps.166853460121-r4o5hmvj50ivv7sf6o8f312rupjjsf84"
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "defaultChannel": "messages",
+          "color": "#DAA520"
         }
       ]
     ],

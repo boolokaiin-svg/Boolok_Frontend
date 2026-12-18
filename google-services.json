@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "1065742321871",
-    "project_id": "boolokgpt",
-    "storage_bucket": "boolokgpt.firebasestorage.app"
+    "project_number": "509805817375",
+    "project_id": "boolokone",
+    "storage_bucket": "boolokone.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:1065742321871:android:9205e8c8f1286320b90fba",
+        "mobilesdk_app_id": "1:509805817375:android:106bde2be900be6c922f2a",
         "android_client_info": {
           "package_name": "com.boolokgpt"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyCujX2DEZh9gcoN8IaSMxbPdFsekXxqu_o"
+          "current_key": "AIzaSyC2XUaK-qUQYH7Rt152ZG1y4F27cfHi-UY"
         }
       ],
       "services": {

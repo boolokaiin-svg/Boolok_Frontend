@@ -56,3 +56,7 @@ credentials.json
 # Google / Firebase config files
 # Note: google-services.json must be tracked so EAS Cloud Builder can bundle it
 GoogleService-Info.plist
+
+# Private FCM sender credentials belong in EAS, never in the APK or Git.
+*-firebase-adminsdk-*.json
+*service-account*.json

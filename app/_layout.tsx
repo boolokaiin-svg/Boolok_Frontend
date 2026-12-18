@@ -17,6 +17,7 @@ import { AuthProvider } from '../context/AuthContext';
 import { ThemeProvider, useTheme } from '../context/ThemeContext';
 import StorageConsentBanner from '../components/StorageConsentBanner';
 import OptionalUpdatePrompt from '../components/OptionalUpdatePrompt';
+import PushNotificationManager from '../components/PushNotificationManager';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
@@ -70,6 +71,7 @@ function RootLayoutNav() {
       {/* First-launch storage/consent notice — shown once, auto-dismissed */}
       <StorageConsentBanner />
       <OptionalUpdatePrompt />
+      <PushNotificationManager />
     </SafeAreaView>
   );
 }
