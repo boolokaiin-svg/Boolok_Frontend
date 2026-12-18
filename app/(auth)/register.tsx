@@ -26,8 +26,6 @@ import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import BoolokLogo from '../../components/BoolokLogo';
 import GoogleIcon from '../../components/GoogleIcon';
 import { colors, spacing, radius, typography } from '../../constants/theme';
-import { RecaptchaVerifier, signInWithPhoneNumber, ConfirmationResult } from 'firebase/auth';
-import { auth as firebaseAuth } from '../../lib/firebase';
 
 const MD_BREAKPOINT = 768;
 
@@ -58,7 +56,7 @@ export default function RegisterScreen() {
   const [submitState, setSubmitState] = useState<SubmitState>('idle');
 
   // ── Mobile OTP Verification State ──────────────────────────────
-  const [countryCode, setCountryCode] = useState('+91');
+  const countryCode = '+91';
   const [phoneNumber, setPhoneNumber] = useState('');
   const [phoneOtp, setPhoneOtp] = useState('');
   const [isPhoneOtpSent, setIsPhoneOtpSent] = useState(false);
@@ -67,27 +65,12 @@ export default function RegisterScreen() {
   const [isPhoneVerified, setIsPhoneVerified] = useState(false);
   const [phoneVerificationToken, setPhoneVerificationToken] = useState('');
   const [phoneCountdown, setPhoneCountdown] = useState(0);
-  const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
   React.useEffect(() => {
     setPhoneVerificationToken('');
     setIsPhoneVerified(false);
-    setConfirmationResult(null);
     setIsPhoneOtpSent(false);
     setPhoneOtp('');
   }, [phoneNumber, countryCode]);
-
-  const getCountryFlag = (code: string) => {
-    const c = code.trim();
-    if (c === '+91') return '🇮🇳';
-    if (c === '+1') return '🇺🇸';
-    if (c === '+44') return '🇬🇧';
-    if (c === '+971') return '🇦🇪';
-    if (c === '+65') return '🇸🇬';
-    if (c === '+61') return '🇦🇺';
-    if (c === '+49') return '🇩🇪';
-    if (c === '+33') return '🇫🇷';
-    return '🌐';
-  };
 
   const getFullPhoneNumber = () => {
     const cleanDigits = phoneNumber.trim().replace(/[^0-9]/g, '');
@@ -145,92 +128,48 @@ export default function RegisterScreen() {
     return () => clearInterval(t);
   }, [emailCountdown]);
 
-  // Send Mobile OTP (Firebase Phone Auth with 10k free SMS/month)
+  // Send SMS through the backend on web, Android and iOS.
   const handleSendPhoneOtp = async () => {
-    const rawDigits = phoneNumber.trim().replace(/[^0-9]/g, '');
-    if (!rawDigits || rawDigits.length < 8) {
-      notify('Please enter a valid mobile number (min. 8 digits).', 'error');
+    if (isSendingPhoneOtp || isVerifyingPhoneOtp || phoneCountdown > 0) return;
+    if (!/^[6-9]\d{9}$/.test(phoneNumber)) {
+      notify('Please enter a valid 10-digit Indian mobile number.', 'error');
       return;
     }
-    const fullPhone = getFullPhoneNumber();
     setIsSendingPhoneOtp(true);
-
     try {
-      if (Platform.OS === 'web') {
-        // Ensure reCAPTCHA container div exists in DOM
-        if (typeof document !== 'undefined' && !document.getElementById('recaptcha-container')) {
-          const container = document.createElement('div');
-          container.id = 'recaptcha-container';
-          document.body.appendChild(container);
-        }
-
-        // Initialize invisible reCAPTCHA verifier
-        if (!(window as any).recaptchaVerifier) {
-          (window as any).recaptchaVerifier = new RecaptchaVerifier(firebaseAuth, 'recaptcha-container', {
-            size: 'invisible',
-            callback: () => {
-              // reCAPTCHA solved
-            },
-            'expired-callback': () => {
-              notify('reCAPTCHA expired. Please tap Send OTP again.', 'error');
-            },
-          });
-        }
-
-        const appVerifier = (window as any).recaptchaVerifier;
-        const confirmation = await signInWithPhoneNumber(firebaseAuth, fullPhone, appVerifier);
-        setConfirmationResult(confirmation);
-        setIsPhoneOtpSent(true);
-        setPhoneCountdown(60);
-        notify(`Verification code sent to ${fullPhone}!`, 'success');
-      } else {
-        // Mobile fallback via backend
-        const res = await axios.post(`${API_BASE_URL}/api/auth/send-phone-otp`, {
-          phoneNumber: fullPhone,
-        });
-        setIsPhoneOtpSent(true);
-        setPhoneCountdown(60);
-        notify(res.data.message || 'OTP sent to your mobile number.', 'success');
-      }
+      const res = await axios.post(`${API_BASE_URL}/api/auth/send-phone-otp`, {
+        phoneNumber: getFullPhoneNumber(),
+      }, { timeout: 20000 });
+      setPhoneOtp('');
+      setIsPhoneOtpSent(true);
+      setPhoneCountdown(60);
+      notify(res.data.message || 'OTP sent to your mobile number.', 'success');
     } catch (err: any) {
-      console.error('Firebase Phone Auth error:', err);
-      if (Platform.OS === 'web' && (window as any).recaptchaVerifier) {
-        try {
-          (window as any).recaptchaVerifier.clear();
-        } catch (_) {}
-        (window as any).recaptchaVerifier = null;
-      }
-      notify(err.message || 'Failed to send mobile OTP. Please try again.', 'error');
+      if (err.response?.status === 429) setPhoneCountdown(err.response.data.retryAfter || 60);
+      notify(err.response?.data?.message || 'Failed to send mobile OTP. Please try again.', 'error');
     } finally {
       setIsSendingPhoneOtp(false);
     }
   };
 
-  // Verify Mobile OTP via Firebase
+  // Exchange the SMS code for proof bound to this phone number.
   const handleVerifyPhoneOtp = async () => {
     const code = phoneOtp.trim();
-    if (code.length < 6) {
+    if (!/^\d{6}$/.test(code)) {
       notify('Please enter the 6-digit OTP code sent to your mobile.', 'error');
       return;
     }
     setIsVerifyingPhoneOtp(true);
     try {
-      let firebaseIdToken: string | undefined;
-      if (confirmationResult) {
-        const userCredential = await confirmationResult.confirm(code);
-        firebaseIdToken = await userCredential.user.getIdToken();
-      }
       const result = await axios.post(`${API_BASE_URL}/api/auth/verify-phone-otp`, {
-        phoneNumber: getFullPhoneNumber(),
-        ...(firebaseIdToken ? { firebaseIdToken } : { otp: code }),
-      });
+        phoneNumber: getFullPhoneNumber(), otp: code,
+      }, { timeout: 20000 });
       if (!result.data.phoneVerificationToken) throw new Error('Phone verification could not be confirmed. Please try again.');
       setPhoneVerificationToken(result.data.phoneVerificationToken);
       setIsPhoneVerified(true);
       notify('Mobile number verified successfully!', 'success');
     } catch (err: any) {
-      console.error('Verify phone OTP error:', err);
-      notify(err.message || 'Invalid or expired mobile OTP code.', 'error');
+      notify(err.response?.data?.message || err.message || 'Invalid or expired mobile OTP code.', 'error');
     } finally {
       setIsVerifyingPhoneOtp(false);
     }
@@ -341,17 +280,17 @@ export default function RegisterScreen() {
     email.trim().length > 0 &&
     password.length >= 8 &&
     agreed &&
+    isPhoneVerified &&
+    Boolean(phoneVerificationToken) &&
     submitState === 'idle';
 
   const handleSubmit = async () => {
     if (!canSubmit) return;
 
-    /* ── Mobile OTP check commented out until SMS API key is purchased ──
-    if (!isPhoneVerified && !phoneOtp.trim()) {
+    if (!isPhoneVerified || !phoneVerificationToken) {
       notify('Please request and verify the OTP for your mobile number.', 'error');
       return;
     }
-    */
 
     if (!isEmailVerified && !emailOtp.trim()) {
       notify('Please request and verify the OTP for your email address.', 'error');
@@ -361,7 +300,7 @@ export default function RegisterScreen() {
     setSubmitState('loading');
 
     try {
-      const phoneToSend = phoneNumber.trim().length >= 8 ? getFullPhoneNumber() : null;
+      const phoneToSend = getFullPhoneNumber();
       const response = await axios.post(`${API_BASE_URL}/api/auth/register`, {
         fullName: fullName.trim(),
         username: username.trim(),
@@ -547,20 +486,14 @@ export default function RegisterScreen() {
                 />
               </Field>
 
-              <Field label="Mobile Phone Number (Optional)">
+              <Field label="Mobile Phone Number">
                 <View style={styles.inputWithActionRow}>
                   {/* Separate Country Code Box on the Left */}
                   <View style={styles.countryCodeBox}>
                     <TextInput
                       style={styles.countryCodeInput}
                       value={countryCode}
-                      onChangeText={(text) => {
-                        let formatted = text.trim();
-                        if (formatted.length > 0 && !formatted.startsWith('+')) {
-                          formatted = '+' + formatted.replace(/[^0-9]/g, '');
-                        }
-                        setCountryCode(formatted);
-                      }}
+                      editable={false}
                       keyboardType="phone-pad"
                       maxLength={5}
                       placeholder="+91"
@@ -575,12 +508,13 @@ export default function RegisterScreen() {
                     placeholder="98765 43210"
                     placeholderTextColor={colors.outline}
                     value={phoneNumber}
-                    onChangeText={setPhoneNumber}
+                    onChangeText={(text) => setPhoneNumber(text.replace(/\D/g, '').slice(0, 10))}
+                    maxLength={10}
+                    editable={!isSendingPhoneOtp && !isVerifyingPhoneOtp && submitState === 'idle'}
                     keyboardType="phone-pad"
                     accessibilityLabel="Mobile phone number"
                   />
 
-                  {/* ── MOBILE OTP SEND BUTTON (Commented out until SMS API key is configured) ──
                   <Pressable
                     style={[
                       styles.actionBtn,
@@ -591,7 +525,7 @@ export default function RegisterScreen() {
                         : null,
                     ]}
                     onPress={handleSendPhoneOtp}
-                    disabled={isPhoneVerified || isSendingPhoneOtp || phoneCountdown > 0}
+                    disabled={isPhoneVerified || isSendingPhoneOtp || isVerifyingPhoneOtp || phoneCountdown > 0}
                   >
                     {isSendingPhoneOtp ? (
                       <ActivityIndicator size="small" color={colors.primary} />
@@ -606,10 +540,8 @@ export default function RegisterScreen() {
                       </Text>
                     )}
                   </Pressable>
-                  */}
                 </View>
 
-                {/* ── MOBILE OTP CODE INPUT (Commented out until SMS API key is configured) ──
                 {isPhoneOtpSent && !isPhoneVerified && (
                   <View style={styles.otpVerifyContainer}>
                     <TextInput
@@ -617,7 +549,9 @@ export default function RegisterScreen() {
                       placeholder="6-digit Mobile OTP"
                       placeholderTextColor={colors.outline}
                       value={phoneOtp}
-                      onChangeText={setPhoneOtp}
+                      onChangeText={(text) => setPhoneOtp(text.replace(/\D/g, ''))}
+                      editable={!isSendingPhoneOtp && !isVerifyingPhoneOtp}
+                      textContentType="oneTimeCode"
                       keyboardType="number-pad"
                       maxLength={6}
                       accessibilityLabel="Mobile OTP"
@@ -625,10 +559,10 @@ export default function RegisterScreen() {
                     <Pressable
                       style={[
                         styles.verifyBtn,
-                        (isVerifyingPhoneOtp || phoneOtp.trim().length < 6) && styles.actionBtnDisabled,
+                        (isSendingPhoneOtp || isVerifyingPhoneOtp || phoneOtp.trim().length < 6) && styles.actionBtnDisabled,
                       ]}
                       onPress={handleVerifyPhoneOtp}
-                      disabled={isVerifyingPhoneOtp || phoneOtp.trim().length < 6}
+                      disabled={isSendingPhoneOtp || isVerifyingPhoneOtp || phoneOtp.trim().length < 6}
                     >
                       {isVerifyingPhoneOtp ? (
                         <ActivityIndicator size="small" color="#000" />
@@ -638,7 +572,6 @@ export default function RegisterScreen() {
                     </Pressable>
                   </View>
                 )}
-                */}
               </Field>
 
               <Field label="Email Address">

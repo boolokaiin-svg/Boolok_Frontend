@@ -7,13 +7,10 @@ const ts = require('typescript');
 const source = fs.readFileSync(path.join(__dirname, '../app/(auth)/register.tsx'), 'utf8');
 const transpile = text => ts.transpileModule(text, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
 
-function verificationFixture({ firebase = false, proof = 'signed-phone-proof' } = {}) {
+function verificationFixture({ proof = 'signed-phone-proof' } = {}) {
   const state = {}, calls = [];
   const context = {
     phoneOtp: '123456', API_BASE_URL: 'https://api.example.test',
-    confirmationResult: firebase ? { confirm: async code => {
-      assert.equal(code, '123456'); return { user: { getIdToken: async () => 'firebase-id-token' } };
-    } } : null,
     getFullPhoneNumber: () => '+919999999999', notify() {}, console: { error() {} },
     setIsVerifyingPhoneOtp: value => { state.loading = value; },
     setPhoneVerificationToken: value => { state.proof = value; },
@@ -30,11 +27,20 @@ test('SMS verification retains signed phone proof for registration', async () =>
   assert.equal(f.state.proof, 'signed-phone-proof'); assert.equal(f.state.verified, true); assert.equal(f.state.loading, false);
 });
 
-test('Firebase verification exchanges an ID token with the backend before accepting phone verification', async () => {
-  const f = verificationFixture({ firebase: true }); await f.run();
-  assert.equal(f.calls[0].body.firebaseIdToken, 'firebase-id-token');
-  assert.equal(f.calls[0].body.otp, undefined);
-  assert.equal(f.state.proof, 'signed-phone-proof'); assert.equal(f.state.verified, true);
+test('web and native send SMS through the backend', async () => {
+  const calls = [], state = {};
+  const context = {
+    phoneNumber: '9999999999', isSendingPhoneOtp: false, isVerifyingPhoneOtp: false, phoneCountdown: 0,
+    API_BASE_URL: 'https://api.example.test', getFullPhoneNumber: () => '+919999999999', notify() {},
+    setIsSendingPhoneOtp: value => { state.loading = value; }, setPhoneOtp() {},
+    setIsPhoneOtpSent: value => { state.sent = value; }, setPhoneCountdown: value => { state.countdown = value; },
+    axios: { post: async (url, body) => { calls.push({url, body}); return {data: {success: true}}; } },
+  };
+  vm.runInNewContext(transpile(source.slice(source.indexOf('  const handleSendPhoneOtp'), source.indexOf('  // Exchange the SMS'))) + '\nglobalThis.run = handleSendPhoneOtp;', context);
+  await context.run();
+  assert.equal(calls[0].url, 'https://api.example.test/api/auth/send-phone-otp');
+  assert.equal(calls[0].body.phoneNumber, '+919999999999');
+  assert.equal(state.sent, true); assert.equal(state.countdown, 60); assert.equal(state.loading, false);
 });
 
 test('a response without signed proof cannot mark a phone verified', async () => {
@@ -44,7 +50,7 @@ test('a response without signed proof cannot mark a phone verified', async () =>
 
 test('registration sends the retained proof alongside existing email verification', async () => {
   let submitted;
-  const context = { canSubmit: true, isEmailVerified: true, emailOtp: '123456', phoneNumber: '9999999999',
+  const context = { canSubmit: true, isPhoneVerified: true, isEmailVerified: true, emailOtp: '123456', phoneNumber: '9999999999',
     phoneOtp: '123456', fullName: 'Member', username: 'member', email: 'member@example.test', password: 'test-password',
     phoneVerificationToken: 'signed-phone-proof', verificationToken: 'signed-email-proof',
     getFullPhoneNumber: () => '+919999999999', API_BASE_URL: 'https://api.example.test',
