@@ -8,6 +8,7 @@ type UpdatePromptServices = {
   openURL: (url: string) => Promise<unknown>;
   showAlert: (title: string, message: string, buttons: Button[], options: { cancelable: boolean }) => void;
   isActive: () => boolean;
+  now?: () => number;
 };
 
 function updateIsAvailable(value: unknown): boolean {
@@ -19,11 +20,27 @@ function updateIsAvailable(value: unknown): boolean {
 }
 
 export function createOptionalUpdatePrompt(services: UpdatePromptServices) {
-  let checked = false;
+  let checking = false;
+  let lastCheckedAt = Number.NEGATIVE_INFINITY;
   let disposed = false;
   let pending = false;
   let prompted = false;
   let openingStore = false;
+  const now = services.now || Date.now;
+
+  async function check() {
+    if (checking || disposed || prompted || now() - lastCheckedAt < 60000) return;
+    checking = true;
+    lastCheckedAt = now();
+    try {
+      const available = updateIsAvailable(await services.checkForUpdate());
+      if (disposed) return;
+      pending = available;
+      onForeground();
+    } catch {
+      // A later foreground transition may retry; never interrupt normal usage.
+    } finally { checking = false; }
+  }
 
   async function openStore() {
     if (disposed || openingStore) return;
@@ -47,7 +64,8 @@ export function createOptionalUpdatePrompt(services: UpdatePromptServices) {
   }
 
   function onForeground() {
-    if (disposed || prompted || !pending || !services.isActive()) return;
+    if (disposed || prompted || !services.isActive()) return;
+    if (!pending) { void check(); return; }
     prompted = true;
     services.showAlert(
       'Update available',
@@ -58,16 +76,7 @@ export function createOptionalUpdatePrompt(services: UpdatePromptServices) {
   }
 
   return {
-    async check() {
-      if (checked || disposed) return;
-      checked = true;
-      try {
-        pending = updateIsAvailable(await services.checkForUpdate());
-        onForeground();
-      } catch {
-        // Update checks are optional and must not interrupt normal app usage.
-      }
-    },
+    check,
     onForeground,
     dispose() { disposed = true; pending = false; },
   };

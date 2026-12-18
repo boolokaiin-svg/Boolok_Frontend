@@ -8,16 +8,18 @@ import { createOptionalUpdatePrompt } from '../lib/optionalAppUpdate';
 export default function OptionalUpdatePrompt() {
   const { loading } = useAuth();
   const pathname = usePathname();
-  const checked = useRef(false);
+  const prompted = useRef(false);
   const ready = !loading && pathname !== '/' && !pathname.endsWith('auth-callback');
 
   useEffect(() => {
-    if (!ready || checked.current || Platform.OS !== 'android' || __DEV__) return;
-    checked.current = true;
+    if (!ready || prompted.current || Platform.OS !== 'android' || __DEV__) return;
     const prompt = createOptionalUpdatePrompt({
       checkForUpdate: checkPlayStoreUpdate,
       openURL: url => Linking.openURL(url),
-      showAlert: (title, message, buttons, options) => Alert.alert(title, message, buttons, options),
+      showAlert: (title, message, buttons, options) => {
+        if (title === 'Update available') prompted.current = true;
+        Alert.alert(title, message, buttons, options);
+      },
       isActive: () => AppState.currentState === 'active',
     });
     const subscription = AppState.addEventListener('change', state => {

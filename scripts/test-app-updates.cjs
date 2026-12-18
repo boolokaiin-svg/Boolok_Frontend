@@ -22,13 +22,15 @@ function fixture(options = {}) {
   const alerts = [], links = [];
   let active = options.active ?? true;
   let checks = 0;
+  let time = 0;
   const prompt = createOptionalUpdatePrompt({
     checkForUpdate: async () => { checks++; return options.check ? options.check() : available; },
     openURL: async url => { links.push(url); if (options.open) await options.open(url); },
     showAlert: (title, message, buttons, settings) => alerts.push({ title, message, buttons, settings }),
     isActive: () => active,
+    now: () => time,
   });
-  return { prompt, alerts, links, checks: () => checks, activate: () => { active = true; prompt.onForeground(); } };
+  return { prompt, alerts, links, checks: () => checks, advance: delta => { time += delta; }, activate: () => { active = true; prompt.onForeground(); } };
 }
 
 test('available updates show a dismissible alert without starting an update or opening the store', async () => {
@@ -95,6 +97,32 @@ test('unmounting cancels a pending prompt and ignores late availability results'
 test('concurrent startup checks only query Google Play once', async () => {
   const f = fixture(); await Promise.all([f.prompt.check(), f.prompt.check()]);
   assert.equal(f.checks(), 1); assert.equal(f.alerts.length, 1);
+});
+
+test('a failed startup check retries on foreground after the cooldown', async () => {
+  let online = false;
+  const f = fixture({ check: async () => { if (!online) throw Error('Offline'); return available; } });
+  await f.prompt.check();
+  online = true;
+  f.activate(); await flush(); assert.equal(f.checks(), 1);
+  f.advance(60000); f.activate(); await flush();
+  assert.equal(f.checks(), 2); assert.equal(f.alerts.length, 1);
+});
+
+test('a previously unavailable update is discovered on a later foreground transition', async () => {
+  let published = false;
+  const f = fixture({ check: async () => published ? available : null });
+  await f.prompt.check(); assert.equal(f.alerts.length, 0);
+  published = true; f.advance(60000); f.activate(); await flush();
+  assert.equal(f.alerts.length, 1);
+  f.advance(60000); f.activate(); await flush();
+  assert.equal(f.checks(), 2); assert.equal(f.alerts.length, 1);
+});
+
+test('disposed update checks never restart on foreground', async () => {
+  const f = fixture({ check: async () => null });
+  await f.prompt.check(); f.prompt.dispose(); f.advance(60000); f.activate(); await flush();
+  assert.equal(f.checks(), 1);
 });
 
 function bridge(options = {}) {
